@@ -1,0 +1,544 @@
+/* Lernpfad „Labor e“ – Steuerung */
+(function () {
+  'use strict';
+  var L = window.LABOR;
+  var STORE = 'labor-e-v1';
+  var params = new URLSearchParams(location.search);
+  var TEACHER = params.has('lehrkraft');
+
+  /* ---------- Zustand ---------- */
+  var state = load();
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) { /* ignorieren */ }
+    s = s || {};
+    s.solved = s.solved || {};
+    s.heft = s.heft || {};
+    s.done = s.done || {};
+    s.selbst = s.selbst || {};
+    s.activeSec = s.activeSec || 0;
+    return s;
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* privater Modus o. Ä. */ }
+  }
+
+  /* ---------- Helfer ---------- */
+  var $ = function (sel, el) { return (el || document).querySelector(sel); };
+  function h(tag, attrs, html) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    });
+    if (html != null) el.innerHTML = html;
+    return el;
+  }
+  function math(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+    el.querySelectorAll('.plot[data-plot]').forEach(function (p) {
+      try { p.innerHTML = Plot(JSON.parse(p.getAttribute('data-plot'))); } catch (e) { p.textContent = ''; }
+    });
+  }
+  function tex(s, display) {
+    try { return katex.renderToString(s, { throwOnError: false, displayMode: !!display }); }
+    catch (e) { return s; }
+  }
+  function parseNum(s) {
+    s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-');
+    if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+  function stationById(id) { for (var i = 0; i < L.STATIONS.length; i++) if (L.STATIONS[i].id === id) return L.STATIONS[i]; return null; }
+  function tasksOf(st) { return st.blocks.filter(function (b) { return b.type === 'task'; }); }
+  function solvedCount(st) { return tasksOf(st).filter(function (t) { return state.solved[t.id]; }).length; }
+  function isUnlocked(st) {
+    if (TEACHER || st.nr === 1) return true;
+    var prev = L.STATIONS[st.nr - 2];
+    return !!state.done[prev.id];
+  }
+  function letters() {
+    return L.STATIONS.filter(function (s) { return s.letter; }).map(function (s) { return state.done[s.id] ? s.letter : '_'; });
+  }
+
+  /* ---------- Kopfzeile: Kultur-Monitor ---------- */
+  function updateMonitor() {
+    var mon = $('#monitor-val');
+    if (!mon) return;
+    if (state.finished) {
+      mon.textContent = 'neutralisiert ✓';
+      $('#monitor').classList.add('ok');
+      return;
+    }
+    var t = state.activeSec / 60;
+    var N = 1000 * Math.exp(0.05 * t);
+    mon.textContent = Math.round(N).toLocaleString('de-DE');
+  }
+  function updateCode() {
+    var c = $('#codeleiste');
+    if (c) c.innerHTML = letters().map(function (l) { return '<span class="' + (l === '_' ? 'leer' : 'voll') + '">' + (l === '_' ? '?' : l) + '</span>'; }).join('');
+  }
+  setInterval(function () {
+    if (document.visibilityState === 'visible' && !state.finished && state.started) {
+      state.activeSec += 1;
+      if (state.activeSec % 10 === 0) save();
+      updateMonitor();
+    }
+  }, 1000);
+
+  /* ---------- Routing ---------- */
+  window.addEventListener('hashchange', route);
+  function route() {
+    var id = location.hash.replace('#', '');
+    var main = $('#main');
+    main.innerHTML = '';
+    window.scrollTo(0, 0);
+    if (!state.started && id !== 'start') id = 'start';
+    var st = stationById(id);
+    if (st && isUnlocked(st)) renderStation(st, main);
+    else if (id === 'start') renderStart(main);
+    else renderMap(main);
+    document.body.classList.toggle('fertig', !!state.finished);
+    updateCode(); updateMonitor();
+  }
+
+  /* ---------- Startseite ---------- */
+  function renderStart(main) {
+    var box = h('section', { class: 'card start' });
+    box.innerHTML = '<div class="alarm">⚠ ALARM · Kontamination im Inkubator</div><h1>Labor e</h1>' +
+      '<p class="sub">Ein Lernpfad zur natürlichen Exponentialfunktion</p>' + L.INTRO;
+    var btn = h('button', { class: 'btn primary big', onclick: function () {
+      state.started = true; save(); location.hash = 'karte';
+    } }, state.started ? 'Weiter zum Lageplan →' : 'Mission starten →');
+    box.appendChild(btn);
+    main.appendChild(box);
+    math(box);
+  }
+
+  /* ---------- Lageplan ---------- */
+  function renderMap(main) {
+    var wrap = h('section', { class: 'map' });
+    wrap.appendChild(h('h2', null, 'Lageplan'));
+    wrap.appendChild(h('p', { class: 'sub' }, 'Bearbeite die Räume der Reihe nach. Jeder gelöste Raum öffnet die nächste Tür und liefert einen Buchstaben des Notfall-Codes.'));
+    var grid = h('div', { class: 'rooms' });
+    L.STATIONS.forEach(function (st) {
+      var open = isUnlocked(st), done = !!state.done[st.id];
+      var n = tasksOf(st).length, k = solvedCount(st);
+      var cls = 'room' + (done ? ' done' : open ? ' open' : ' locked');
+      var el = h(open ? 'a' : 'div', open ? { class: cls, href: '#' + st.id } : { class: cls });
+      el.innerHTML =
+        '<div class="room-top"><span class="room-nr">Raum ' + st.nr + '</span><span class="room-icon">' + (open ? st.icon : '🔒') + '</span></div>' +
+        '<div class="room-title">' + st.title + '</div>' +
+        '<div class="room-topic">' + st.topic + '</div>' +
+        '<div class="room-foot"><span>ca. ' + st.minutes + ' min</span>' +
+        (done ? '<span class="badge ok">' + (st.letter ? 'Buchstabe ' + st.letter : 'geschafft') + ' ✓</span>' :
+          open && n ? '<span class="badge">' + k + '/' + n + '</span>' : '') + '</div>';
+      grid.appendChild(el);
+    });
+    wrap.appendChild(grid);
+    main.appendChild(wrap);
+  }
+
+  /* ---------- Station ---------- */
+  function renderStation(st, main) {
+    state.last = st.id; save();
+    var head = h('section', { class: 'st-head' });
+    head.innerHTML = '<a href="#karte" class="back">← Lageplan</a>' +
+      '<div class="st-kicker">Raum ' + st.nr + ' von ' + L.STATIONS.length + ' · ca. ' + st.minutes + ' min</div>' +
+      '<h2>' + st.icon + ' ' + st.title + '</h2><div class="st-topic">' + st.topic + '</div>' +
+      '<div class="progress"><div class="bar"></div><span class="ptext"></span></div>';
+    main.appendChild(head);
+
+    var body = h('div', { class: 'st-body' });
+    main.appendChild(body);
+    st.blocks.forEach(function (b) {
+      var el = renderBlock(b, st);
+      if (el) body.appendChild(el);
+    });
+    math(body);
+
+    var end = h('section', { class: 'st-end', id: 'st-end' });
+    main.appendChild(end);
+    refreshStation(st);
+  }
+
+  function refreshStation(st) {
+    var n = tasksOf(st).length, k = solvedCount(st);
+    var bar = $('.progress .bar'), pt = $('.progress .ptext');
+    if (bar) bar.style.width = (n ? 100 * k / n : 0) + '%';
+    if (pt) pt.textContent = k + ' von ' + n + ' Aufgaben gelöst';
+    if (st.final) { refreshCodeBlock(st, k === n); return; }
+    var end = $('#st-end');
+    if (!end) return;
+    if (k === n) {
+      var firstTime = !state.done[st.id];
+      state.done[st.id] = true; save(); updateCode();
+      var next = L.STATIONS[st.nr];
+      end.innerHTML =
+        '<div class="eva done-eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + st.outro + '</div></div>' +
+        '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="lr-label">Buchstabe des Notfall-Codes</div><div class="lr-letter">' + st.letter + '</div></div>' +
+        '<div class="end-btns">' + (next ? '<a class="btn primary big" href="#' + next.id + '">Weiter: Raum ' + next.nr + ' – ' + next.title + ' →</a>' : '') +
+        '<a class="btn" href="#karte">Zum Lageplan</a></div>';
+      math(end);
+    } else {
+      end.innerHTML = '<p class="still">Noch ' + (n - k) + ' Aufgabe' + (n - k === 1 ? '' : 'n') + ' bis zur nächsten Tür.</p>';
+    }
+  }
+
+  function renderBlock(b, st) {
+    switch (b.type) {
+      case 'story':
+        return h('div', { class: 'eva' }, '<div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + b.html + '</div>');
+      case 'info':
+        return h('section', { class: 'wissen' }, '<div class="wissen-tag">' + (b.title || 'Wissen') + '</div><div class="wissen-body">' + b.html + '</div>');
+      case 'details':
+        return h('details', { class: 'profi' }, '<summary>' + b.summary + '</summary><div>' + b.html + '</div>');
+      case 'ggb':
+        return renderGgb(b);
+      case 'task':
+        return renderTask(b, st);
+      case 'code':
+        return h('section', { class: 'task codeblock', id: 'codeblock' });
+    }
+    return null;
+  }
+
+  /* ---------- Aufgaben ---------- */
+  function renderTask(t, st) {
+    var box = h('section', { class: 'task', id: 'task-' + t.id });
+    var kindLabel = { mc: 'Auswahl', num: 'Zahl eingeben', term: 'Term eingeben', select: 'Lückentext', match: 'Zuordnung', heft: '📓 Heft' }[t.kind];
+    box.innerHTML = '<div class="task-head"><h3>' + (t.title || 'Aufgabe') + '</h3><span class="kind">' + kindLabel + '</span><span class="status"></span></div>' +
+      (t.prompt ? '<div class="prompt">' + t.prompt + '</div>' : '');
+    var body = h('div', { class: 'task-body' });
+    box.appendChild(body);
+    var fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+
+    function setSolved(msg, silent) {
+      if (!state.solved[t.id]) { state.solved[t.id] = true; save(); }
+      box.classList.add('solved');
+      $('.status', box).textContent = '✓ gelöst';
+      if (msg) { fb.className = 'feedback ok'; fb.innerHTML = msg; math(fb); }
+      box.querySelectorAll('input, select, button.opt, button.check, .keypad button').forEach(function (e) { e.disabled = true; });
+      var hb = $('.hints', box); if (hb) hb.style.display = 'none';
+      if (!silent) refreshStation(st);
+    }
+    function setWrong(msg) {
+      fb.className = 'feedback bad'; fb.innerHTML = msg; math(fb);
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    }
+
+    var already = !!state.solved[t.id];
+
+    if (t.kind === 'mc') {
+      var list = h('div', { class: 'opts' });
+      t.options.forEach(function (o) {
+        var btn = h('button', { class: 'opt', type: 'button' }, o.t);
+        btn.addEventListener('click', function () {
+          if (o.ok) { btn.classList.add('right'); setSolved('✓ ' + (o.fb || 'Richtig!')); }
+          else { btn.classList.add('wrong'); setWrong('✗ ' + (o.fb || 'Leider nicht richtig.')); }
+        });
+        if (already && o.ok) btn.classList.add('right');
+        list.appendChild(btn);
+      });
+      body.appendChild(list);
+    }
+
+    if (t.kind === 'num') {
+      var row = h('div', { class: 'inrow' });
+      row.innerHTML = '<span class="lab">' + tex(t.label || '') + '</span>';
+      var inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'numin', placeholder: 'Zahl' });
+      var chk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
+      row.appendChild(inp); row.appendChild(chk);
+      body.appendChild(row);
+      var go = function () {
+        var v = parseNum(inp.value);
+        if (isNaN(v)) { setWrong('Bitte gib eine Zahl ein, z. B. <code>2,5</code>.'); return; }
+        if (Math.abs(v - t.answer) <= (t.tol || 0) + 1e-9) setSolved('✓ Richtig!');
+        else setWrong('✗ Das stimmt noch nicht. Prüfe deine Rechnung bzw. deine Ablesung.');
+      };
+      chk.addEventListener('click', go);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      if (already) inp.value = String(Math.round(t.answer * 100) / 100).replace('.', ',');
+    }
+
+    if (t.kind === 'term') {
+      var row2 = h('div', { class: 'inrow' });
+      row2.innerHTML = '<span class="lab">' + tex(t.label || '') + '</span>';
+      var tin = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'termin', placeholder: 'z. B. 3e^(2x)' });
+      var tchk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
+      row2.appendChild(tin); row2.appendChild(tchk);
+      body.appendChild(row2);
+      var keys = h('div', { class: 'keypad' });
+      [['e^(', 'eˣ'], ['x', 'x'], ['(', '('], [')', ')'], ['^', '^'], ['·', '·'], ['-', '−'], ['⌫', '⌫']].forEach(function (k) {
+        var kb = h('button', { type: 'button' }, k[1]);
+        kb.addEventListener('click', function () {
+          var p = tin.selectionStart != null ? tin.selectionStart : tin.value.length;
+          if (k[0] === '⌫') { if (p > 0) { tin.value = tin.value.slice(0, p - 1) + tin.value.slice(p); p--; } }
+          else { tin.value = tin.value.slice(0, p) + k[0] + tin.value.slice(p); p += k[0].length; }
+          tin.focus(); try { tin.setSelectionRange(p, p); } catch (e) { /* */ }
+          preview();
+        });
+        keys.appendChild(kb);
+      });
+      body.appendChild(keys);
+      var prev = h('div', { class: 'preview' });
+      body.appendChild(prev);
+      var preview = function () {
+        if (!tin.value.trim()) { prev.innerHTML = ''; return; }
+        try { prev.innerHTML = '<span class="pv-l">So verstehe ich deine Eingabe:</span> ' + tex((t.label || '') + ' ' + MathParse.toTex(MathParse.parse(tin.value))); }
+        catch (e) { prev.innerHTML = '<span class="pv-err">' + e.message + '</span>'; }
+      };
+      tin.addEventListener('input', preview);
+      var tgo = function () {
+        var tree;
+        try { tree = MathParse.parse(tin.value); }
+        catch (e) { setWrong(e.message === 'leer' ? 'Bitte gib einen Term ein.' : e.message); return; }
+        if (MathParse.equivalent(tree, t.answer)) { setSolved('✓ Richtig!'); return; }
+        var w = (t.wrongs || []).filter(function (wr) { return MathParse.equivalent(tree, wr.a); })[0];
+        setWrong('✗ ' + (w ? w.fb : 'Das ist noch nicht richtig. Prüfe Vorzeichen, Faktoren und den Exponenten. Die Vorschau zeigt dir, wie deine Eingabe verstanden wird.'));
+      };
+      tchk.addEventListener('click', tgo);
+      tin.addEventListener('keydown', function (e) { if (e.key === 'Enter') tgo(); });
+      if (already) { tin.value = t.answer; preview(); }
+    }
+
+    if (t.kind === 'select') {
+      var gi = 0;
+      var htmlSel = t.html.replace(/\[\[(\d+)\]\]/g, function (m, i) {
+        var g = t.gaps[+i];
+        return '<select data-gap="' + i + '"><option value="">– wählen –</option>' +
+          g.opts.map(function (o, j) { return '<option value="' + j + '"' + (already && j === g.ok ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+      });
+      body.innerHTML = '<div class="seltext">' + htmlSel + '</div>';
+      var schk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
+      body.appendChild(schk);
+      schk.addEventListener('click', function () {
+        var wrong = 0, empty = 0;
+        body.querySelectorAll('select').forEach(function (s) {
+          var g = t.gaps[+s.getAttribute('data-gap')];
+          s.classList.remove('good', 'badsel');
+          if (s.value === '') { empty++; s.classList.add('badsel'); }
+          else if (+s.value === g.ok) s.classList.add('good');
+          else { wrong++; s.classList.add('badsel'); }
+        });
+        if (!wrong && !empty) setSolved('✓ Alles richtig!');
+        else setWrong(empty ? '✗ Fülle bitte alle Lücken aus.' : '✗ ' + wrong + ' Lücke' + (wrong === 1 ? ' ist' : 'n sind') + ' noch falsch (rot markiert).');
+      });
+      gi++;
+    }
+
+    if (t.kind === 'match') {
+      var abc = 'ABCDEFGH';
+      var chips = h('div', { class: 'chips' });
+      chips.innerHTML = t.choices.map(function (c, i) { return '<span class="chip"><b>' + abc[i] + '</b> ' + tex(c) + '</span>'; }).join('');
+      body.appendChild(chips);
+      var grid = h('div', { class: 'mgrid' });
+      var nums = '①②③④⑤⑥⑦⑧';
+      t.graphs.forEach(function (g, i) {
+        var cell = h('div', { class: 'mcell' });
+        cell.innerHTML = Plot({ fns: [g], view: t.view, width: 260, height: 220, mono: true, tag: nums[i] }) +
+          '<label>Graph ' + nums[i] + ' gehört zu <select data-i="' + i + '"><option value="">–</option>' +
+          t.choices.map(function (c, j) { return '<option value="' + j + '"' + (already && j === t.answer[i] ? ' selected' : '') + '>' + abc[j] + '</option>'; }).join('') + '</select></label>';
+        grid.appendChild(cell);
+      });
+      body.appendChild(grid);
+      var mchk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
+      body.appendChild(mchk);
+      mchk.addEventListener('click', function () {
+        var wrong = 0, empty = 0;
+        grid.querySelectorAll('select').forEach(function (s) {
+          var i = +s.getAttribute('data-i');
+          s.classList.remove('good', 'badsel');
+          if (s.value === '') { empty++; s.classList.add('badsel'); }
+          else if (+s.value === t.answer[i]) s.classList.add('good');
+          else { wrong++; s.classList.add('badsel'); }
+        });
+        if (!wrong && !empty) setSolved('✓ Alle Sensoren richtig zugeordnet!');
+        else setWrong(empty ? '✗ Ordne bitte jedem Graphen einen Term zu.' : '✗ ' + wrong + ' Zuordnung' + (wrong === 1 ? ' ist' : 'en sind') + ' noch falsch.');
+      });
+    }
+
+    if (t.kind === 'heft') {
+      var sol = h('div', { class: 'loesung' }, '<div class="loesung-tag">Musterlösung</div>' + t.solution);
+      var step = h('div', { class: 'heftsteps' });
+      var b1 = h('button', { class: 'btn', type: 'button' }, '📓 Ich habe die Aufgabe im Heft gelöst. Musterlösung zeigen');
+      var self = h('div', { class: 'selfcheck' },
+        '<p>Vergleiche mit deinem Heft:</p>');
+      var ok1 = h('button', { class: 'btn check', type: 'button' }, '✓ Alles richtig');
+      var ok2 = h('button', { class: 'btn check', type: 'button' }, '✎ Fehler gefunden und im Heft verbessert');
+      self.appendChild(ok1); self.appendChild(ok2);
+      sol.style.display = 'none'; self.style.display = 'none';
+      b1.addEventListener('click', function () {
+        sol.style.display = ''; self.style.display = ''; b1.style.display = 'none';
+        state.heft[t.id] = true; save();
+      });
+      ok1.addEventListener('click', function () { setSolved('✓ Stark!'); });
+      ok2.addEventListener('click', function () { setSolved('✓ Gut, dass du deine Fehler verbessert hast. Genau so lernt man!'); });
+      step.appendChild(b1);
+      body.appendChild(step); body.appendChild(sol); body.appendChild(self);
+      if (already || state.heft[t.id]) { sol.style.display = ''; b1.style.display = 'none'; if (!already) self.style.display = ''; }
+    }
+
+    // Hilfen
+    if (t.hints && t.hints.length) {
+      var hw = h('div', { class: 'hints' });
+      var shown = 0;
+      var hb = h('button', { class: 'btn hintbtn', type: 'button' }, '💡 Hilfe 1');
+      var hl = h('div', { class: 'hintlist' });
+      hb.addEventListener('click', function () {
+        var p = h('div', { class: 'hint' }, '<b>Hilfe ' + (shown + 1) + ':</b> ' + t.hints[shown]);
+        hl.appendChild(p); math(p); shown++;
+        if (shown >= t.hints.length) hb.style.display = 'none'; else hb.textContent = '💡 Hilfe ' + (shown + 1);
+      });
+      hw.appendChild(hb); hw.appendChild(hl);
+      box.appendChild(hw);
+    }
+    box.appendChild(fb);
+    if (already) setSolved(null, true);
+    return box;
+  }
+
+  /* ---------- Kontrollraum: Codewort ---------- */
+  function refreshCodeBlock(st, allSolved) {
+    var cb = $('#codeblock');
+    if (!cb) return;
+    if (state.finished) { renderFinish(cb); return; }
+    if (!allSolved) {
+      cb.className = 'task codeblock locked';
+      cb.innerHTML = '<div class="task-head"><h3>🔒 Gegenmittel freigeben</h3></div><p>Löse zuerst alle Aufgaben im Kontrollraum.</p>';
+      return;
+    }
+    cb.className = 'task codeblock';
+    cb.innerHTML = '<div class="task-head"><h3>Gegenmittel freigeben</h3></div>' +
+      '<p>Deine gesammelten Buchstaben (Räume 1–7):</p><div class="codeleiste gross">' +
+      letters().map(function (l) { return '<span class="voll">' + l + '</span>'; }).join('') +
+      '</div><p>Gib das Codewort ein:</p>';
+    var row = h('div', { class: 'inrow' });
+    var inp = h('input', { type: 'text', class: 'codein', autocomplete: 'off', autocapitalize: 'characters', maxlength: 12, placeholder: 'CODEWORT' });
+    var btn = h('button', { class: 'btn primary', type: 'button' }, 'Gegenmittel starten');
+    var fb = h('div', { class: 'feedback' });
+    row.appendChild(inp); row.appendChild(btn);
+    cb.appendChild(row); cb.appendChild(fb);
+    var go = function () {
+      if (inp.value.trim().toUpperCase() === L.CODEWORT) {
+        state.finished = true; state.done[st.id] = true; save(); updateMonitor(); document.body.classList.add('fertig');
+        renderFinish(cb, true);
+      } else {
+        fb.className = 'feedback bad'; fb.textContent = '✗ Zugriff verweigert. Die Buchstaben stehen schon in der richtigen Reihenfolge.';
+      }
+    };
+    btn.addEventListener('click', go);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  }
+
+  function renderFinish(cb, fresh) {
+    cb.className = 'task codeblock finished' + (fresh ? ' anim' : '');
+    var mins = Math.round(state.activeSec / 60);
+    cb.innerHTML =
+      '<div class="win"><div class="win-icon">🧪</div><h3>Gegenmittel aktiviert!</h3>' +
+      '<p>Die Kultur ist neutralisiert, das Labor ist gerettet. Danke für deinen Einsatz!</p>' +
+      '<div class="abschluss"><div class="lr-label">Abschlusscode · zeig ihn deiner Lehrkraft</div><div class="lr-letter klein">' + L.CODEWORT + '</div>' +
+      '<div class="zeit">Bearbeitungszeit: ca. ' + mins + ' min</div></div></div>' +
+      '<h3>Wo stehe ich?</h3><p class="klein">Schätze dich ehrlich ein. Das bleibt nur auf diesem Gerät gespeichert.</p>' +
+      '<table class="selbst"><tr><th>Ich kann …</th><th>😀</th><th>🙂</th><th>😕</th></tr>' +
+      L.SELBST.map(function (s, i) {
+        return '<tr><td>… ' + s.replace(/e\^x/g, 'eˣ').replace('e^(ax+b)', 'e<sup>ax+b</sup>') + '</td>' + [0, 1, 2].map(function (v) {
+          return '<td><input type="radio" name="sb' + i + '" value="' + v + '"' + (state.selbst[i] === v ? ' checked' : '') + ' aria-label="Stufe ' + (v + 1) + '"></td>';
+        }).join('') + '</tr>';
+      }).join('') + '</table>' +
+      '<h3>Weiter üben im Buch</h3><ul class="ueben">' +
+      L.UEBEN.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
+      '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">📄 Merkblatt (PDF) öffnen</a></div>';
+    cb.querySelectorAll('.selbst input').forEach(function (r) {
+      r.addEventListener('change', function () {
+        state.selbst[r.name.slice(2)] = +r.value; save();
+      });
+    });
+    updateCode();
+  }
+
+  /* ---------- GeoGebra ---------- */
+  var ggbLoading = null;
+  function loadGgb() {
+    if (window.GGBApplet) return Promise.resolve();
+    if (ggbLoading) return ggbLoading;
+    ggbLoading = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://www.geogebra.org/apps/deployggb.js';
+      s.onload = function () { window.GGBApplet ? res() : rej(); };
+      s.onerror = function () { ggbLoading = null; rej(); };
+      document.head.appendChild(s);
+      setTimeout(function () { if (!window.GGBApplet) rej(); }, 15000);
+    });
+    return ggbLoading;
+  }
+  var ggbCount = 0;
+  function renderGgb(b) {
+    var box = h('section', { class: 'ggbbox' });
+    var cid = 'ggb-' + b.id + '-' + (ggbCount++);
+    box.innerHTML = '<div class="ggb-head">🧮 GeoGebra · ' + b.title + '</div><div class="ggb-text">' + b.html + '</div>' +
+      '<div class="ggb-frame"><div id="' + cid + '" class="ggb-target"><div class="ggb-loading">GeoGebra wird geladen …</div></div></div>';
+    setTimeout(function () {
+      loadGgb().then(function () { injectGgb(b, cid, box); }, function () { ggbFallback(b, box); });
+    }, 50);
+    return box;
+  }
+  function injectGgb(b, cid, box) {
+    var target = document.getElementById(cid);
+    if (!target) return;
+    var w = Math.max(300, Math.min(980, target.parentNode.clientWidth));
+    var hgt = w < 560 ? 520 : 460;
+    var g = b.ggb;
+    var params = {
+      appName: 'graphing', width: w, height: hgt,
+      showToolBar: false, showMenuBar: false, showAlgebraInput: false,
+      showResetIcon: true, enableShiftDragZoom: true, enableRightClick: false,
+      showZoomButtons: true, enableLabelDrags: false, useBrowserForJS: false,
+      language: 'de', borderColor: '#d0d7de',
+      appletOnLoad: function (api) {
+        try {
+          g.commands.forEach(function (c) { api.evalCommand(c); });
+          Object.keys(g.colors || {}).forEach(function (n) { var c = g.colors[n]; api.setColor(n, c[0], c[1], c[2]); });
+          (g.dashed || []).forEach(function (n) { api.setLineStyle(n, 15); });
+          (g.fixed || []).forEach(function (n) { try { api.setFixed(n, true, false); } catch (e) { /* */ } });
+          ['f', 'g', 'P', 'Q'].forEach(function (n) { if (api.exists(n)) { api.setLabelVisible(n, true); api.setLabelStyle && api.setLabelStyle(n, 0); } });
+          if (g.view) api.setCoordSystem(g.view[0], g.view[1], g.view[2], g.view[3]);
+          if (api.setRounding) api.setRounding('2');
+        } catch (e) { if (window.console) console.warn('GeoGebra', e); }
+      }
+    };
+    try { new window.GGBApplet(params, true).inject(cid); }
+    catch (e) { ggbFallback(b, box); }
+  }
+  function ggbFallback(b, box) {
+    var f = $('.ggb-frame', box);
+    if (!f) return;
+    f.innerHTML = '<div class="ggb-fallback"><p><strong>GeoGebra konnte hier nicht geladen werden.</strong> Öffne stattdessen die App <em>GeoGebra Grafikrechner</em> auf deinem iPad und gib nacheinander ein:</p><ol>' +
+      b.ggb.commands.map(function (c) { return '<li><code>' + c.replace(/</g, '&lt;') + '</code></li>'; }).join('') + '</ol></div>';
+  }
+
+  /* ---------- Fußzeile ---------- */
+  function initFooter() {
+    var r = $('#reset');
+    if (r) r.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (window.confirm('Willst du wirklich deinen gesamten Fortschritt löschen und von vorne beginnen?')) {
+        try { localStorage.removeItem(STORE); } catch (err) { /* */ }
+        state = load(); location.hash = 'start'; route();
+      }
+    });
+    if (TEACHER) document.body.classList.add('teacher');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initFooter();
+    if (!location.hash) history.replaceState(null, '', '#' + (state.started ? (state.last || 'karte') : 'start'));
+    route();
+  });
+})();
