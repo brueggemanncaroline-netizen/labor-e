@@ -71,11 +71,11 @@
   function updateMonitor() {
     var mon = $('#monitor-val');
     if (!mon) return;
-    if (state.finished) {
-      mon.textContent = 'neutralisiert ✓';
-      $('#monitor').classList.add('ok');
-      return;
-    }
+    var m = $('#monitor');
+    m.classList.remove('ok', 'mut');
+    if (state.done.s10) { mon.textContent = 'eingedämmt ✓'; m.classList.add('ok'); return; }
+    if (state.finished && state.mutation) { mon.textContent = 'MUTATION ⚠'; m.classList.add('mut'); return; }
+    if (state.finished) { mon.textContent = 'neutralisiert ✓'; m.classList.add('ok'); return; }
     var t = state.activeSec / 60;
     var N = 1000 * Math.exp(0.05 * t);
     mon.textContent = Math.round(N).toLocaleString('de-DE');
@@ -85,7 +85,12 @@
     if (c) c.innerHTML = letters().map(function (l) { return '<span class="' + (l === '_' ? 'leer' : 'voll') + '">' + (l === '_' ? '?' : l) + '</span>'; }).join('');
   }
   setInterval(function () {
-    if (document.visibilityState === 'visible' && !state.finished && state.started) {
+    if (document.visibilityState !== 'visible' || !state.started) return;
+    if (state.finished && state.mutation && !state.done.s10) {
+      state.activeSec2 = (state.activeSec2 || 0) + 1;
+      if (state.activeSec2 % 10 === 0) save();
+    }
+    if (!state.finished) {
       state.activeSec += 1;
       if (state.activeSec % 10 === 0) save();
       updateMonitor();
@@ -126,8 +131,14 @@
     var wrap = h('section', { class: 'map' });
     wrap.appendChild(h('h2', null, 'Lageplan'));
     wrap.appendChild(h('p', { class: 'sub' }, 'Bearbeite die Räume der Reihe nach. Jeder gelöste Raum öffnet die nächste Tür und liefert einen Buchstaben des Notfall-Codes.'));
+    wrap.appendChild(h('h3', { class: 'teil' }, 'Teil 1 · Der Ausbruch'));
     var grid = h('div', { class: 'rooms' });
     L.STATIONS.forEach(function (st) {
+      if (st.part === 2 && !grid.classList.contains('p2')) {
+        wrap.appendChild(grid);
+        wrap.appendChild(h('h3', { class: 'teil' }, 'Teil 2 · Die Mutation'));
+        grid = h('div', { class: 'rooms p2' });
+      }
       var open = isUnlocked(st), done = !!state.done[st.id];
       var n = tasksOf(st).length, k = solvedCount(st);
       var cls = 'room' + (done ? ' done' : open ? ' open' : ' locked');
@@ -142,15 +153,41 @@
       grid.appendChild(el);
     });
     wrap.appendChild(grid);
+    // Wiedereinstieg
+    var re = h('div', { class: 'wieder' });
+    re.innerHTML = '<h3>Wiedereinstieg</h3><p class="klein">Neues Gerät oder Fortschritt weg? Gib den letzten Wiedereinstiegscode aus deinem Heft ein.</p>';
+    var row = h('div', { class: 'inrow' });
+    var inp = h('input', { type: 'text', class: 'codein', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'CODE' });
+    var btn = h('button', { class: 'btn', type: 'button' }, 'Einsteigen');
+    var fb = h('div', { class: 'feedback' });
+    row.appendChild(inp); row.appendChild(btn); re.appendChild(row); re.appendChild(fb);
+    var go = function () {
+      var code = inp.value.trim().toUpperCase(), hit = null;
+      Object.keys(L.CODES).forEach(function (id) { if (L.CODES[id] === code) hit = stationById(id); });
+      if (!hit) { fb.className = 'feedback bad'; fb.textContent = 'Diesen Code kenne ich nicht. Prüfe die Schreibweise.'; return; }
+      L.STATIONS.forEach(function (s2) { if (s2.nr <= hit.nr) state.done[s2.id] = true; });
+      state.started = true;
+      if (hit.nr >= 8) state.finished = true;
+      if (hit.nr >= 9) state.mutation = true;
+      save();
+      var next = L.STATIONS[hit.nr];
+      location.hash = next ? next.id : 'karte';
+      route();
+    };
+    btn.addEventListener('click', go);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    wrap.appendChild(re);
     main.appendChild(wrap);
   }
 
   /* ---------- Station ---------- */
   function renderStation(st, main) {
-    state.last = st.id; save();
+    state.last = st.id;
+    if (st.part === 2) state.mutation = true;
+    save();
     var head = h('section', { class: 'st-head' });
     head.innerHTML = '<a href="#karte" class="back">← Lageplan</a>' +
-      '<div class="st-kicker">Raum ' + st.nr + ' von ' + L.STATIONS.length + ' · ca. ' + st.minutes + ' min</div>' +
+      '<div class="st-kicker">' + (st.part === 2 ? 'Teil 2 · Raum ' + st.nr : 'Raum ' + st.nr + ' von 8') + ' · ca. ' + st.minutes + ' min</div>' +
       '<h2>' + st.icon + ' ' + st.title + '</h2><div class="st-topic">' + st.topic + '</div>' +
       '<div class="progress"><div class="bar"></div><span class="ptext"></span></div>';
     main.appendChild(head);
@@ -180,9 +217,16 @@
       var firstTime = !state.done[st.id];
       state.done[st.id] = true; save(); updateCode();
       var next = L.STATIONS[st.nr];
+      var reveal;
+      if (st.letter) reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="lr-label">Buchstabe des Notfall-Codes</div><div class="lr-letter">' + st.letter + '</div></div>';
+      else if (st.exitCode) reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="win-icon">🏆</div><div class="lr-label">Abschlusscode Teil 2 · zeig ihn deiner Lehrkraft</div><div class="lr-letter klein">' + st.exitCode + '</div>' +
+        '<div class="zeit">Bearbeitungszeit Teil 2: ca. ' + Math.round((state.activeSec2 || 0) / 60) + ' min</div></div>' +
+        '<h3>Weiter üben im Buch</h3><ul class="ueben">' + L.UEBEN2.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
+        '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Teil 2 (PDF) öffnen</a></div>';
+      else reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="lr-label">Status</div><div class="reward">✓ ' + (st.reward || 'geschafft') + '</div></div>';
       end.innerHTML =
-        '<div class="eva done-eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + st.outro + '</div></div>' +
-        '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="lr-label">Buchstabe des Notfall-Codes</div><div class="lr-letter">' + st.letter + '</div></div>' +
+        '<div class="eva done-eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + st.outro + '</div></div>' + reveal +
+        (L.CODES[st.id] ? '<div class="recode">📓 Wiedereinstiegscode (ins Heft schreiben): <b>' + L.CODES[st.id] + '</b></div>' : '') +
         '<div class="end-btns">' + (next ? '<a class="btn primary big" href="#' + next.id + '">Weiter: Raum ' + next.nr + ' – ' + next.title + ' →</a>' : '') +
         '<a class="btn" href="#karte">Zum Lageplan</a></div>';
       math(end);
@@ -454,7 +498,10 @@
       }).join('') + '</table>' +
       '<h3>Weiter üben im Buch</h3><ul class="ueben">' +
       L.UEBEN.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
-      '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">📄 Merkblatt (PDF) öffnen</a></div>';
+      '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">📄 Merkblatt (PDF) öffnen</a></div>' +
+      '<div class="recode">📓 Wiedereinstiegscode (ins Heft schreiben): <b>' + L.CODES.s8 + '</b></div>' +
+      '<div class="teil2-teaser"><div class="eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">Moment … die Sensoren schlagen wieder aus. Die Kultur ist <strong>mutiert</strong>! Wenn du noch Zeit hast oder deine Lehrkraft es sagt, geht es weiter mit Teil 2.</div></div>' +
+      '<div class="end-btns"><a class="btn primary big" href="#s9">Teil 2: Die Mutation →</a></div></div>';
     cb.querySelectorAll('.selbst input').forEach(function (r) {
       r.addEventListener('change', function () {
         state.selbst[r.name.slice(2)] = +r.value; save();

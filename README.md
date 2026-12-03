@@ -16,8 +16,19 @@ und mit jedem gelösten Raum erhalten sie einen Buchstaben des Notfall-Codes **A
 | 6 Spiegelkammer | −eˣ, e⁻ˣ, Verschiebungen (GeoGebra) | S. 41/42 | 25 min |
 | 7 Turbo-Reaktor | Kettenregel für lineare Terme (GeoGebra) | S. 45/46 | 30 min |
 | 8 Kontrollraum | Abschlusscheck, Codewort, Selbsteinschätzung, Merkblatt | S. 66/67 | 20 min |
+| **Teil 2: Die Mutation** | | | |
+| 9 Doppelreaktor | Produktregel entdecken (GeoGebra) und anwenden | S. 47/48 | 35 min |
+| 10 Analyse-Zentrale | Produkt- und Kettenregel, Satz vom Nullprodukt, Extrempunkte, Tangente (GeoGebra) | S. 48/49 | 45 min |
 
-Insgesamt etwa 165 Minuten reine Arbeitszeit.
+Teil 1 dauert etwa 165 Minuten, Teil 2 etwa 80 Minuten. Abschlusscode Teil 1: **ANTIDOT**, Teil 2: **PRODUKT**.
+
+## Wiedereinstiegscodes
+
+Nach jedem Raum erscheint ein Code, den die Schüler ins Heft schreiben. Auf dem Lageplan öffnet er auf jedem Gerät wieder den nächsten Raum.
+
+| nach Raum | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Code | ZELLE | PIPETTE | TRESOR | ARCHIV | SCANNER | SPIEGEL | REAKTOR | MUTANT | HELIX | LABORPROFI |
 
 ## Hinweise für die Lehrkraft
 
@@ -29,6 +40,7 @@ Insgesamt etwa 165 Minuten reine Arbeitszeit.
 - **Termeingabe:** `e^x`, `3e^(2x-1)`, `-0.5x` usw. Dezimalkomma und Malpunkt sind erlaubt. Eine Vorschau zeigt, wie die Eingabe verstanden wird.
   Typische Fehler (z. B. vergessene innere Ableitung) bekommen eine gezielte Rückmeldung.
 - **GeoGebra** wird von geogebra.org geladen und braucht daher Internet. Klappt das nicht, zeigt die Seite die Befehle für die GeoGebra-App an.
+- **Merkblatt Teil 2:** `merkblatt/Merkblatt_Produktregel.pdf` erscheint am Ende von Raum 10.
 - **Merkblatt:** `merkblatt/Merkblatt_e-Funktion.pdf` ist die Lückenversion für die Schüler (schwarz-weiß).
   Der Link erscheint im Lernpfad erst nach dem Abschluss. Die Lösung liegt **nicht** im Webordner, sondern separat bei der Lehrkraft.
 

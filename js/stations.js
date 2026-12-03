@@ -477,6 +477,156 @@
             <p>c) $f'(t)=-4e^{-t+1}$, &nbsp; $f''(t)=4e^{-t+1}$, &nbsp; $f'''(t)=-4e^{-t+1}$</p>` },
         { type: 'code' }
       ]
+    },
+
+    /* ================================================================ TEIL 2 */
+    /* ---------------------------------------------------------------- 9 */
+    {
+      id: 's9', nr: 9, part: 2, title: 'Doppelreaktor', icon: '🧬', letter: null, minutes: 35,
+      topic: 'Die Produktregel',
+      reward: 'Sicherheitsstufe 1 von 2 wiederhergestellt',
+      blocks: [
+        { type: 'story', html: R`Alarm! Die Kultur ist <strong>mutiert</strong>. Ihr Wachstum folgt jetzt dem Modell $f(x)=x\cdot e^x$, also einem <strong>Produkt</strong> aus zwei Funktionen. Mit deinen bisherigen Regeln kannst du das nicht ableiten. Höchste Zeit für eine neue Regel!` },
+        { type: 'task', kind: 'mc', id: 's9-idee', title: 'Erste Vermutung',
+          prompt: R`Leo meint: „Bei Summen leitet man jeden Summanden einzeln ab. Dann leitet man bei Produkten eben jeden Faktor einzeln ab: $(u\cdot v)'=u'\cdot v'$.“<br>Teste Leos Regel an $f(x)=x\cdot x=x^2$. Was stellst du fest?`,
+          options: [
+            { t: R`Leos Regel liefert $1\cdot 1=1$. Richtig ist aber $f'(x)=2x$. Die Regel stimmt also nicht.`, ok: true, fb: R`Genau! Ein einziges Gegenbeispiel reicht, um Leos Regel zu widerlegen.` },
+            { t: R`Leos Regel liefert $2x$, sie stimmt also.`, fb: R`Rechne nach: $u(x)=x$ und $v(x)=x$, also $u'(x)=1$ und $v'(x)=1$. Was ergibt $u'\cdot v'$?` },
+            { t: R`Man kann Leos Regel nicht überprüfen.`, fb: R`Doch: Du kennst die Ableitung von $x^2$ schon. Vergleiche sie mit dem Ergebnis von Leos Regel.` }
+          ] },
+        { type: 'ggb', id: 'ggb-produkt', title: 'Welche Ableitung passt?',
+          html: R`<p>Das Applet zeigt $f(x)=x\cdot e^x$ (blau) und die <strong>richtige</strong> Ableitung $f'$ (rot, gestrichelt). Dazu kommen zwei Kandidaten:</p>
+            <ul><li>$k_1(x)=1\cdot e^x$ (Leos Regel: $u'\cdot v'$)</li>
+            <li>$k_2(x)=1\cdot e^x+x\cdot e^x$ (also $u'\cdot v+u\cdot v'$)</li></ul>
+            <p>Welcher Kandidat liegt genau auf der roten Kurve?</p>`,
+          ggb: {
+            view: [-5, 2.5, -2, 6],
+            commands: [
+              'f(x) = x exp(x)', 'g(x) = Derivative(f)',
+              'k_1(x) = exp(x)', 'k_2(x) = exp(x) + x exp(x)'
+            ],
+            colors: { f: [21, 101, 192], g: [198, 40, 40], k_1: [120, 120, 120], k_2: [46, 125, 50] },
+            dashed: ['g'],
+            fixed: ['f', 'g', 'k_1', 'k_2']
+          } },
+        { type: 'task', kind: 'mc', id: 's9-kand', title: 'Ergebnis der Messung',
+          prompt: R`Welcher Kandidat stimmt mit $f'$ überein?`,
+          options: [
+            { t: R`$k_1(x)=e^x$`, fb: R`Schau genau hin: $k_1$ liegt für $x>0$ deutlich unter der roten Kurve.` },
+            { t: R`$k_2(x)=e^x+x\cdot e^x$`, ok: true, fb: R`Richtig! Beide Faktoren werden abgeleitet, aber jeweils mit dem <em>anderen, nicht abgeleiteten</em> Faktor multipliziert.` }
+          ] },
+        { type: 'info', title: 'Satz: Produktregel', html: R`
+          <p>Haben die Funktionen $u$ und $v$ die Ableitungen $u'$ und $v'$, so hat die Funktion $f$ mit $f(x)=u(x)\cdot v(x)$ die Ableitung</p>
+          $$f'(x)=u'(x)\cdot v(x)+u(x)\cdot v'(x)$$
+          <p class="klein"><strong>Merkhilfe:</strong> $(u\cdot v)'=u'\cdot v+u\cdot v'$</p>
+          <p><strong>Beispiel:</strong> $f(x)=x\cdot e^x$ mit $u(x)=x$, $u'(x)=1$, $v(x)=e^x$, $v'(x)=e^x$:</p>
+          $$f'(x)=1\cdot e^x+x\cdot e^x=(1+x)\,e^x$$
+          <p class="klein"><strong>Tipp:</strong> Schreibe $u$, $u'$, $v$ und $v'$ zuerst einzeln auf. Danach den Faktor $e^x$ ausklammern, das brauchst du später für Nullstellen.</p>` },
+        { type: 'task', kind: 'term', id: 's9-a', title: 'Mutationsprobe A', prompt: R`$f(x)=x^2\cdot e^x$`, label: R`f'(x) =`, answer: '(2x+x^2)e^x',
+          hints: [R`$u(x)=x^2$, $u'(x)=2x$, $v(x)=e^x$, $v'(x)=e^x$.`],
+          wrongs: [{ a: '2x e^x', fb: R`Das ist $u'\cdot v'$, also Leos falsche Regel. Es fehlen zwei Summanden: $u'\cdot v+u\cdot v'$.` }, { a: 'x^2 e^x', fb: R`Es fehlt der Summand $u'\cdot v=2x\cdot e^x$.` }] },
+        { type: 'task', kind: 'term', id: 's9-b', title: 'Mutationsprobe B', prompt: R`$f(x)=(3x+1)\cdot e^x$`, label: R`f'(x) =`, answer: '(3x+4)e^x',
+          hints: [R`$u(x)=3x+1$, $u'(x)=3$, $v(x)=e^x$, $v'(x)=e^x$.`, R`$f'(x)=3e^x+(3x+1)e^x$. Klammere $e^x$ aus.`],
+          wrongs: [{ a: '3e^x', fb: R`Das ist $u'\cdot v'$. Nach der Produktregel kommt noch $u\cdot v'=(3x+1)\cdot e^x$ dazu.` }] },
+        { type: 'task', kind: 'term', id: 's9-c', title: 'Mutationsprobe C', prompt: R`$f(x)=-3e^x\cdot(1-5x)$`, label: R`f'(x) =`, answer: '(15x+12)e^x',
+          hints: [R`$u(x)=-3e^x$, $u'(x)=-3e^x$, $v(x)=1-5x$, $v'(x)=-5$.`, R`$f'(x)=-3e^x\cdot(1-5x)+(-3e^x)\cdot(-5)$. Multipliziere aus und fasse zusammen.`] },
+        { type: 'task', kind: 'term', id: 's9-d', title: 'Mutationsprobe D (ohne e)', prompt: R`$f(x)=x^3\cdot(4x+3)$`, label: R`f'(x) =`, answer: '16x^3+9x^2',
+          hints: [R`$u(x)=x^3$, $u'(x)=3x^2$, $v(x)=4x+3$, $v'(x)=4$.`] },
+        { type: 'task', kind: 'heft', id: 's9-heft', title: 'Heft-Checkpoint: zwei Wege',
+          prompt: R`Leite $f(x)=(x^2-1)\cdot(x^2+1)$ auf zwei Wegen ab:
+            <br>a) mit der Produktregel,
+            <br>b) indem du zuerst ausmultiplizierst.
+            <br>Vergleiche die Ergebnisse. Welcher Weg ist hier schneller?`,
+          solution: R`
+            <p>a) $u(x)=x^2-1$, $u'(x)=2x$, $v(x)=x^2+1$, $v'(x)=2x$:<br>
+            $f'(x)=2x(x^2+1)+(x^2-1)\cdot 2x=2x^3+2x+2x^3-2x=4x^3$</p>
+            <p>b) $f(x)=x^4-1$ (3. binomische Formel), also $f'(x)=4x^3$.</p>
+            <p>Beide Wege liefern dasselbe Ergebnis. Hier ist Ausmultiplizieren schneller. Bei Produkten mit $e^x$ geht das aber nicht, dort brauchst du die Produktregel.</p>` }
+      ],
+      outro: R`Der Doppelreaktor ist stabil! Aber die Mutation versteckt sich noch in der Analyse-Zentrale. Dort brauchst du Produkt- <em>und</em> Kettenregel.`
+    },
+
+    /* ---------------------------------------------------------------- 10 */
+    {
+      id: 's10', nr: 10, part: 2, title: 'Analyse-Zentrale', icon: '📊', letter: null, minutes: 45,
+      topic: 'Produkt- und Kettenregel, Nullstellen und Extrempunkte',
+      exitCode: 'PRODUKT',
+      blocks: [
+        { type: 'story', html: R`In der Analyse-Zentrale wird die Mutation endgültig gestoppt. Dazu muss ich wissen, <strong>wann</strong> die Konzentration des Mutanten am höchsten ist. Das Modell lautet $f(x)=x\cdot e^{-x}$. Wir brauchen also Ableitung, Nullstellen und Extrempunkte.` },
+        { type: 'info', title: 'Produkt- und Kettenregel kombinieren', html: R`
+          <p><strong>Beispiel:</strong> $f(x)=x\cdot e^{-x}$</p>
+          <p>$u(x)=x$, &nbsp; $u'(x)=1$, &nbsp; $v(x)=e^{-x}$, &nbsp; $v'(x)=-e^{-x}$ &nbsp;(Kettenregel: innere Ableitung $-1$)</p>
+          $$f'(x)=1\cdot e^{-x}+x\cdot\left(-e^{-x}\right)=(1-x)\,e^{-x}$$
+          <p><strong>Satz vom Nullprodukt:</strong> Ein Produkt ist genau dann null, wenn ein Faktor null ist. Weil $e^{\ldots}$ <strong>nie null</strong> wird, gilt:</p>
+          $$(1-x)\,e^{-x}=0\quad\Longleftrightarrow\quad 1-x=0\quad\Longleftrightarrow\quad x=1$$
+          <p class="klein">Deshalb lohnt sich das Ausklammern des e-Terms!</p>` },
+        { type: 'task', kind: 'mc', id: 's10-stolper', title: 'Stolperstelle',
+          prompt: R`Fiona und Nick leiten $f(x)=x^3\cdot e^{2x}$ ab.<br>
+            Fiona: $f'(x)=3x^2\cdot 2e^{2x}+x^3\cdot e^{2x}$<br>
+            Nick: $f'(x)=3x^2\cdot e^{2x}-x^3\cdot 2e^{2x}$<br>Was ist richtig?`,
+          options: [
+            { t: R`Fiona hat recht.`, fb: R`Fiona hat die innere Ableitung 2 beim falschen Summanden eingesetzt. Abgeleitet wird $v(x)=e^{2x}$ nur im Summanden $u\cdot v'$.` },
+            { t: R`Nick hat recht.`, fb: R`Nick hat ein Minus statt eines Plus gesetzt. Die Produktregel lautet $u'v\,+\,uv'$.` },
+            { t: R`Beide liegen falsch: $f'(x)=3x^2e^{2x}+2x^3e^{2x}=(2x^3+3x^2)\,e^{2x}$.`, ok: true, fb: R`Richtig! $u'=3x^2$ und $v'=2e^{2x}$.` }
+          ] },
+        { type: 'task', kind: 'term', id: 's10-a', title: 'Analyse 1', prompt: R`$f(x)=x\cdot e^{-x}$ (siehe Beispiel oben, versuche es erst ohne Nachschauen)`, label: R`f'(x) =`, answer: '(1-x)e^(-x)',
+          wrongs: [{ a: '(1+x)e^(-x)', fb: R`Die Ableitung von $e^{-x}$ ist $-e^{-x}$. Achte auf das Vorzeichen.` }, { a: '-e^(-x)', fb: R`Das ist $u'\cdot v'$. Verwende die Produktregel $u'v+uv'$.` }] },
+        { type: 'task', kind: 'term', id: 's10-b', title: 'Analyse 2', prompt: R`$f(x)=(x^2-7x)\cdot e^{3x-1}$`, label: R`f'(x) =`, answer: '(3x^2-19x-7)e^(3x-1)',
+          hints: [R`$u(x)=x^2-7x$, $u'(x)=2x-7$, $v(x)=e^{3x-1}$, $v'(x)=3e^{3x-1}$.`, R`$f'(x)=(2x-7)e^{3x-1}+3(x^2-7x)e^{3x-1}$. Klammere $e^{3x-1}$ aus und fasse zusammen.`],
+          wrongs: [{ a: '(x^2-5x-7)e^(3x-1)', fb: R`Die innere Ableitung 3 fehlt: $v'(x)=3e^{3x-1}$.` }] },
+        { type: 'task', kind: 'mc', id: 's10-null', title: 'Nullstellen',
+          prompt: R`Welche Nullstellen hat $g(x)=(x^2-4)\cdot e^x$?`,
+          options: [
+            { t: R`$x_1=-2$ und $x_2=2$`, ok: true, fb: R`Richtig: $e^x\neq 0$, also muss $x^2-4=0$ sein.` },
+            { t: R`nur $x=2$`, fb: R`$x^2=4$ hat zwei Lösungen.` },
+            { t: R`$x_1=-2$, $x_2=2$ und $x_3=0$`, fb: R`$e^0=1\neq 0$. Der Faktor $e^x$ liefert keine Nullstelle.` },
+            { t: R`keine, weil $e^x$ nie null ist`, fb: R`Der Faktor $e^x$ wird nie null, aber der <em>andere</em> Faktor $x^2-4$ schon.` }
+          ] },
+        { type: 'ggb', id: 'ggb-analyse', title: 'Analyse-Monitor',
+          html: R`<p>Blau: $f(x)=x\cdot e^{-x}$, rot: $f'(x)=(1-x)e^{-x}$. Verschiebe den Punkt mit dem Regler $s$ und beobachte, wo $f'$ das Vorzeichen wechselt.</p>`,
+          ggb: {
+            view: [-1.5, 6, -1, 1.2],
+            commands: [
+              'f(x) = x exp(-x)', 'g(x) = Derivative(f)',
+              's = Slider(-1, 5, 0.1)', 'SetValue(s, 0.5)',
+              'P = (s, f(s))', 'm = g(s)'
+            ],
+            colors: { f: [21, 101, 192], g: [198, 40, 40], P: [21, 101, 192] },
+            fixed: ['f', 'g', 'm']
+          } },
+        { type: 'task', kind: 'num', id: 's10-xe', title: 'Extremstelle',
+          prompt: R`An welcher Stelle hat $f(x)=x\cdot e^{-x}$ ein Extremum? (Nutze $f'(x)=(1-x)e^{-x}=0$.)`,
+          label: R`x_E =`, answer: 1, tol: 0.001 },
+        { type: 'task', kind: 'mc', id: 's10-art', title: 'Art des Extremums',
+          prompt: R`Es gilt $f''(x)=(x-2)\,e^{-x}$. Was folgt für die Stelle $x_E=1$?`,
+          options: [
+            { t: R`$f''(1)=-e^{-1}\lt 0$, also liegt ein Hochpunkt vor.`, ok: true, fb: R`Richtig! Die Konzentration ist bei $x=1$ maximal.` },
+            { t: R`$f''(1)=-e^{-1}\lt 0$, also liegt ein Tiefpunkt vor.`, fb: R`Erinnere dich: $f''(x_E)\lt 0$ bedeutet rechtsgekrümmt, also Hochpunkt.` },
+            { t: R`$f''(1)=0$, also liegt kein Extremum vor.`, fb: R`Setze $x=1$ ein: $(1-2)\cdot e^{-1}=-e^{-1}$, und das ist nicht 0.` }
+          ] },
+        { type: 'task', kind: 'num', id: 's10-ye', title: 'Maximale Konzentration',
+          prompt: R`Berechne die $y$-Koordinate des Hochpunkts, also $f(1)=1\cdot e^{-1}$. Runde auf zwei Nachkommastellen.`,
+          label: R`f(1) \approx`, answer: 0.3679, tol: 0.006 },
+        { type: 'task', kind: 'term', id: 's10-tan', title: 'Tangente im Ursprung',
+          prompt: R`Bestimme die Gleichung der Tangente an den Graphen von $f(x)=x\cdot e^{-x}$ an der Stelle $x=0$.`,
+          label: R`t(x) =`, answer: 'x',
+          hints: [R`$f(0)=0$ und $f'(0)=(1-0)\cdot e^0=1$.`],
+          wrongs: [{ a: 'x+1', fb: R`Die Tangente geht durch $P(0/f(0))=P(0/0)$, der $y$-Achsenabschnitt ist also 0.` }] },
+        { type: 'task', kind: 'heft', id: 's10-heft', title: 'Heft-Checkpoint: kleine Funktionsuntersuchung',
+          prompt: R`Gegeben ist $f(x)=x^2\cdot e^{-x}$. Bestimme im Heft mit Rechenweg:
+            <br>a) die Nullstellen,
+            <br>b) $f'(x)$ und $f''(x)$ (jeweils mit ausgeklammertem e-Term),
+            <br>c) die Extrempunkte und ihre Art.`,
+          solution: R`
+            <p>a) $x^2\cdot e^{-x}=0 \Leftrightarrow x^2=0$ (da $e^{-x}\neq 0$), also $x=0$.</p>
+            <p>b) $u=x^2$, $u'=2x$, $v=e^{-x}$, $v'=-e^{-x}$:<br>
+            $f'(x)=2x\,e^{-x}-x^2e^{-x}=(2x-x^2)\,e^{-x}$<br>
+            $f''(x)=(2-2x)\,e^{-x}-(2x-x^2)\,e^{-x}=(x^2-4x+2)\,e^{-x}$</p>
+            <p>c) $f'(x)=0 \Leftrightarrow x(2-x)=0 \Leftrightarrow x=0$ oder $x=2$.<br>
+            $f''(0)=2>0$: Tiefpunkt $T(0/0)$<br>
+            $f''(2)=(4-8+2)\,e^{-2}=-2e^{-2}\lt 0$: Hochpunkt $H\left(2/\frac{4}{e^2}\right)\approx H(2/0{,}54)$</p>` }
+      ],
+      outro: R`Mutation gestoppt! Die Analyse-Zentrale meldet: Alle Werte stabil. Hervorragende Arbeit, du bist jetzt offiziell Laborprofi für e-Funktionen.`
     }
   ];
 
@@ -495,5 +645,14 @@
     { thema: 'Kettenregel für lineare Terme', aufgaben: 'S. 45 Nr. 1, 2, 3; S. 46 Nr. 4, 6' }
   ];
 
-  global.LABOR = { INTRO: INTRO, STATIONS: STATIONS, CODEWORT: CODEWORT, SELBST: SELBST, UEBEN: UEBEN };
+  var UEBEN2 = [
+    { thema: 'Produktregel', aufgaben: 'S. 48 Nr. 1 a–c, 2, 3' },
+    { thema: 'Produkt- und Kettenregel', aufgaben: 'S. 48 Nr. 5 b–f; S. 49 Nr. 12' },
+    { thema: 'Tangenten, Nullstellen, Extrempunkte', aufgaben: 'S. 49 Nr. 10, 14 a; S. 58 Nr. 15 a' }
+  ];
+
+  /* Wiedereinstiegscodes: Code nach Raum n öffnet Raum n+1 (auch auf einem anderen Gerät) */
+  var CODES = { s1: 'ZELLE', s2: 'PIPETTE', s3: 'TRESOR', s4: 'ARCHIV', s5: 'SCANNER', s6: 'SPIEGEL', s7: 'REAKTOR', s8: 'MUTANT', s9: 'HELIX', s10: 'LABORPROFI' };
+
+  global.LABOR = { INTRO: INTRO, STATIONS: STATIONS, CODEWORT: CODEWORT, SELBST: SELBST, UEBEN: UEBEN, CODES: CODES, UEBEN2: UEBEN2 };
 })(window);
