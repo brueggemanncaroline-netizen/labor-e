@@ -11,7 +11,7 @@
     <p><strong>Ein paar Tage nach der Rettung von „Labor e“.</strong> Die Laborleitung ist beeindruckt: Du hast den Ausbruch gestoppt
     und sogar die Mutation in den Griff bekommen. Jetzt sollst du ins <strong>Expertenteam</strong> aufgenommen werden.</p>
     <p>Dafür musst du die <strong>Expertenprüfung</strong> bestehen. Sie besteht aus fünf Prüfungsräumen, in denen du alles Gelernte verknüpfst und übst,
-    und einer Prüfungssimulation im Stil einer echten Klausur. Alle Räume sind offen. Du entscheidest selbst, wo du anfängst. Im <strong>Trainingslager</strong> gibt es außerdem endlos viele Zufallsaufgaben. In jedem Prüfungsraum erhältst du einen Buchstaben. Mit dem vollständigen Codewort schaltest du am Ende
+    und einem gemischten Abschlusstraining. Alle Räume sind offen. Du entscheidest selbst, wo du anfängst. Im <strong>Trainingslager</strong> gibt es außerdem endlos viele Zufallsaufgaben. In jedem Prüfungsraum erhältst du einen Buchstaben. Mit dem vollständigen Codewort schaltest du am Ende
     dein <strong>Expertenzertifikat</strong> frei.</p>
     <p>E.V.A. begleitet dich wieder. Diesmal sind die Aufgaben schwerer, und es gibt mehr Heft-Checkpoints. Genau wie in der Klausur zählt der Rechenweg.</p>
     <p class="hinweis-heft">📓 <strong>Heft und GeoGebra bereithalten.</strong> Aufgaben mit dem Zeichen 🚫🧮 löst du <strong>ohne Hilfsmittel</strong>,
@@ -248,7 +248,7 @@
           prompt: R`Wie viel Wirkstoff ist nach 3 Stunden noch im Blut? (GeoGebra erlaubt, zwei Nachkommastellen)`,
           label: R`m(3) \approx`, answer: 27.4406, tol: 0.006 },
         { type: 'task', kind: 'heft', id: 'x4-heft', title: 'Heft-Checkpoint: Klausuraufgabe',
-          prompt: R`Schreibe die Lösung der Straßen-Aufgabe vollständig ins Heft, so wie in einer Klausur: Ansatz, Bedingungen mit Begründung, Gleichungssystem, Lösungsweg, Ergebnis und Antwortsatz.`,
+          prompt: R`Schreibe die Lösung der Straßen-Aufgabe vollständig ins Heft: Ansatz, Bedingungen mit Begründung, Gleichungssystem, Lösungsweg, Ergebnis und Antwortsatz.`,
           solution: R`
             <p><strong>Ansatz:</strong> $g(x)=ax^2+bx+c$, $g'(x)=2ax+b$; $f(1)=e$, $f'(1)=e$</p>
             <p><strong>Bedingungen:</strong> sprungfrei $g(1)=f(1)=e$; knickfrei $g'(1)=f'(1)=e$; nördlichster Punkt (Hochpunkt) $g'(4)=0$</p>
@@ -316,15 +316,15 @@
             <p>$f''(t)=-5e^{-0{,}5t}+(10-5t)(-0{,}5)e^{-0{,}5t}=(-5-5+2{,}5t)\,e^{-0{,}5t}=(2{,}5t-10)\,e^{-0{,}5t}$</p>
             <p>$f''(t)=0 \Leftrightarrow 2{,}5t=10 \Leftrightarrow t=4$. Vorzeichenwechsel: Für $t\lt 4$ ist $f''(t)\lt 0$, für $t>4$ ist $f''(t)>0$. Also liegt bei $t=4$ eine Wendestelle vor.</p>` }
       ],
-      outro: R`Analyse komplett! Du hast alle fünf Buchstaben. Jetzt fehlt nur noch die Prüfungssimulation.`
+      outro: R`Analyse komplett! Du hast alle fünf Buchstaben. Jetzt fehlt nur noch das Abschlusstraining.`
     },
 
     /* ---------------------------------------------------------------- 6 */
     {
-      id: 'x6', nr: 6, title: 'Prüfungssimulation', icon: '📝', letter: null, minutes: 40, final: true,
-      topic: 'Mini-Klausur mit hilfsmittelfreiem Teil und GeoGebra-Teil',
+      id: 'x6', nr: 6, title: 'Abschlusstraining', icon: '📝', letter: null, minutes: 40, final: true,
+      topic: 'Gemischte Übung: Aufgaben ohne Hilfsmittel und mit GeoGebra',
       blocks: [
-        { type: 'story', html: R`Letzte Station: die Prüfungssimulation. Sie ist aufgebaut wie eine Klausur: Teil A ohne Hilfsmittel, Teil B mit GeoGebra. Bearbeite beide Teile <strong>vollständig im Heft</strong> und bewerte dich danach selbst mit dem Erwartungshorizont. Nimm dir etwa 15 Minuten für Teil A und 20 Minuten für Teil B.` },
+        { type: 'story', html: R`Letzte Station: das Abschlusstraining mit gemischten Aufgaben. Teil A löst du ohne Hilfsmittel, Teil B mit GeoGebra. Bearbeite beide Teile <strong>vollständig im Heft</strong> und bewerte dich danach selbst mit dem Erwartungshorizont. Nimm dir etwa 15 Minuten für Teil A und 20 Minuten für Teil B.` },
         { type: 'task', kind: 'heft', id: 'x6-a', title: '🚫🧮 Teil A – ohne Hilfsmittel (12 Punkte)',
           prompt: R`
             <p><strong>A1</strong> (4 P.) Bestimme die erste Ableitung von &nbsp; a) $f(x)=(2x-1)\,e^{-x}$ &nbsp;&nbsp; b) $g(x)=4e^{3x-6}+x^2$.</p>
@@ -486,14 +486,14 @@
     alarm: '★ Einladung zur Expertenprüfung',
     subtitle: 'Vertiefung und Klausurtraining zur e-Funktion',
     allOpen: true,
-    mapSub: 'Alle Räume sind offen. Übe in beliebiger Reihenfolge, am besten zuerst dort, wo du dich noch unsicher fühlst. Jeder bestandene Prüfungsraum liefert einen Buchstaben für dein Expertenzertifikat. Die Prüfungssimulation am Ende ist eine Probeklausur.',
+    mapSub: 'Alle Räume sind offen. Übe in beliebiger Reihenfolge, am besten zuerst dort, wo du dich noch unsicher fühlst. Jeder bestandene Prüfungsraum liefert einen Buchstaben für dein Expertenzertifikat.',
     parts: { 1: 'Expertenprüfung', 2: 'Bonus · jederzeit offen' },
     total: 6,
     code: {
       title: 'Expertenzertifikat freischalten',
       label: 'Deine gesammelten Buchstaben (Prüfungsräume 1–5):',
       button: 'Zertifikat freischalten',
-      locked: 'Bearbeite zuerst beide Teile der Prüfungssimulation.'
+      locked: 'Bearbeite zuerst beide Teile des Abschlusstrainings.'
     },
     monitor: function (state, stations) {
       if (state.finished) return { text: 'bestanden ✓', cls: 'ok' };
