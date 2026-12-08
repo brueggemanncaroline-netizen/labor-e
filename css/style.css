@@ -279,3 +279,5 @@ h3.teil { margin: 26px 0 0; font-size: 1.05rem; text-transform: uppercase; lette
 .reward { display: inline-block; margin-top: 8px; padding: 10px 18px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 1.1rem; }
 .teil2-teaser { margin-top: 26px; padding-top: 16px; border-top: 2px dashed var(--line); }
 .letter-reveal .win-icon { font-size: 3rem; }
+.task.trainer { border-color: #9ec5e8; }
+.end-btns.left { justify-content: flex-start; }

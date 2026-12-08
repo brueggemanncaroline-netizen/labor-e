@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expertenlabor – Klausurtraining zur e-Funktion</title>
+  <meta name="description" content="Digitaler Lernpfad zur natürlichen Exponentialfunktion (Q1, Mathematik)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a href="#karte" class="logo"><span class="logo-e">e</span> Expertenlabor</a>
+    <div class="codeleiste" id="codeleiste" title="Zertifikats-Code"></div>
+    <div class="monitor" id="monitor" title="Prüfungsstand">
+      <span class="mon-l">Prüfungsstand</span>
+      <span class="mon-v" id="monitor-val">0 / 6 Räume</span>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer class="foot">
+    <span>Expertenlabor · Vertiefung und Klausurtraining · Q1</span>
+    <span class="teacher-only">Lehrkraft-Ansicht: alle Räume geöffnet</span>
+    <a href="#karte">Lageplan</a>
+    <a href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">Merkblatt e-Funktion</a>
+    <a href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">Merkblatt Produktregel</a>
+    <a href="#" id="reset">Fortschritt zurücksetzen</a>
+  </footer>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="js/mathparse.js"></script>
+  <script src="js/plot.js"></script>
+  <script src="js/experten.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

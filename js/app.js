@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var L = window.LABOR;
-  var STORE = 'labor-e-v1';
+  var U = L.UI || {};
+  var STORE = U.store || 'labor-e-v1';
   var params = new URLSearchParams(location.search);
   var TEACHER = params.has('lehrkraft');
 
@@ -59,7 +60,7 @@
   function tasksOf(st) { return st.blocks.filter(function (b) { return b.type === 'task'; }); }
   function solvedCount(st) { return tasksOf(st).filter(function (t) { return state.solved[t.id]; }).length; }
   function isUnlocked(st) {
-    if (TEACHER || st.nr === 1) return true;
+    if (TEACHER || U.allOpen || st.nr === 1 || st.bonus) return true;
     var prev = L.STATIONS[st.nr - 2];
     return !!state.done[prev.id];
   }
@@ -73,6 +74,7 @@
     if (!mon) return;
     var m = $('#monitor');
     m.classList.remove('ok', 'mut');
+    if (U.monitor) { var r = U.monitor(state, L.STATIONS); mon.textContent = r.text; if (r.cls) m.classList.add(r.cls); return; }
     if (state.done.s10) { mon.textContent = 'eingedämmt ✓'; m.classList.add('ok'); return; }
     if (state.finished && state.mutation) { mon.textContent = 'MUTATION ⚠'; m.classList.add('mut'); return; }
     if (state.finished) { mon.textContent = 'neutralisiert ✓'; m.classList.add('ok'); return; }
@@ -116,8 +118,8 @@
   /* ---------- Startseite ---------- */
   function renderStart(main) {
     var box = h('section', { class: 'card start' });
-    box.innerHTML = '<div class="alarm">⚠ ALARM · Kontamination im Inkubator</div><h1>Labor e</h1>' +
-      '<p class="sub">Ein Lernpfad zur natürlichen Exponentialfunktion</p>' + L.INTRO;
+    box.innerHTML = '<div class="alarm">' + (U.alarm || '⚠ ALARM · Kontamination im Inkubator') + '</div><h1>' + (U.title || 'Labor e') + '</h1>' +
+      '<p class="sub">' + (U.subtitle || 'Ein Lernpfad zur natürlichen Exponentialfunktion') + '</p>' + L.INTRO;
     var btn = h('button', { class: 'btn primary big', onclick: function () {
       state.started = true; save(); location.hash = 'karte';
     } }, state.started ? 'Weiter zum Lageplan →' : 'Mission starten →');
@@ -130,13 +132,13 @@
   function renderMap(main) {
     var wrap = h('section', { class: 'map' });
     wrap.appendChild(h('h2', null, 'Lageplan'));
-    wrap.appendChild(h('p', { class: 'sub' }, 'Bearbeite die Räume der Reihe nach. Jeder gelöste Raum öffnet die nächste Tür und liefert einen Buchstaben des Notfall-Codes.'));
-    wrap.appendChild(h('h3', { class: 'teil' }, 'Teil 1 · Der Ausbruch'));
+    wrap.appendChild(h('p', { class: 'sub' }, U.mapSub || 'Bearbeite die Räume der Reihe nach. Jeder gelöste Raum öffnet die nächste Tür und liefert einen Buchstaben des Notfall-Codes.'));
+    wrap.appendChild(h('h3', { class: 'teil' }, (U.parts && U.parts[1]) || 'Teil 1 · Der Ausbruch'));
     var grid = h('div', { class: 'rooms' });
     L.STATIONS.forEach(function (st) {
       if (st.part === 2 && !grid.classList.contains('p2')) {
         wrap.appendChild(grid);
-        wrap.appendChild(h('h3', { class: 'teil' }, 'Teil 2 · Die Mutation'));
+        wrap.appendChild(h('h3', { class: 'teil' }, (U.parts && U.parts[2]) || 'Teil 2 · Die Mutation'));
         grid = h('div', { class: 'rooms p2' });
       }
       var open = isUnlocked(st), done = !!state.done[st.id];
@@ -147,7 +149,7 @@
         '<div class="room-top"><span class="room-nr">Raum ' + st.nr + '</span><span class="room-icon">' + (open ? st.icon : '🔒') + '</span></div>' +
         '<div class="room-title">' + st.title + '</div>' +
         '<div class="room-topic">' + st.topic + '</div>' +
-        '<div class="room-foot"><span>ca. ' + st.minutes + ' min</span>' +
+        '<div class="room-foot"><span>' + (typeof st.minutes === 'number' ? 'ca. ' + st.minutes + ' min' : st.minutes) + '</span>' +
         (done ? '<span class="badge ok">' + (st.letter ? 'Buchstabe ' + st.letter : 'geschafft') + ' ✓</span>' :
           open && n ? '<span class="badge">' + k + '/' + n + '</span>' : '') + '</div>';
       grid.appendChild(el);
@@ -187,7 +189,7 @@
     save();
     var head = h('section', { class: 'st-head' });
     head.innerHTML = '<a href="#karte" class="back">← Lageplan</a>' +
-      '<div class="st-kicker">' + (st.part === 2 ? 'Teil 2 · Raum ' + st.nr : 'Raum ' + st.nr + ' von 8') + ' · ca. ' + st.minutes + ' min</div>' +
+      '<div class="st-kicker">' + (st.bonus ? 'Bonus' : st.part === 2 ? 'Teil 2 · Raum ' + st.nr : 'Raum ' + st.nr + ' von ' + (U.total || 8)) + (typeof st.minutes === 'number' ? ' · ca. ' + st.minutes + ' min' : '') + '</div>' +
       '<h2>' + st.icon + ' ' + st.title + '</h2><div class="st-topic">' + st.topic + '</div>' +
       '<div class="progress"><div class="bar"></div><span class="ptext"></span></div>';
     main.appendChild(head);
@@ -213,6 +215,7 @@
     if (st.final) { refreshCodeBlock(st, k === n); return; }
     var end = $('#st-end');
     if (!end) return;
+    if (st.bonus) { var pr = $('.progress'); if (pr) pr.style.display = 'none'; end.innerHTML = '<div class="end-btns"><a class="btn" href="#karte">Zum Lageplan</a></div>'; return; }
     if (k === n) {
       var firstTime = !state.done[st.id];
       state.done[st.id] = true; save(); updateCode();
@@ -222,7 +225,8 @@
       else if (st.exitCode) reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="win-icon">🏆</div><div class="lr-label">Abschlusscode Teil 2 · zeig ihn deiner Lehrkraft</div><div class="lr-letter klein">' + st.exitCode + '</div>' +
         '<div class="zeit">Bearbeitungszeit Teil 2: ca. ' + Math.round((state.activeSec2 || 0) / 60) + ' min</div></div>' +
         '<h3>Weiter üben im Buch</h3><ul class="ueben">' + L.UEBEN2.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
-        '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Teil 2 (PDF) öffnen</a></div>';
+        '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Teil 2 (PDF) öffnen</a></div>' +
+        (L.NEXT ? '<div class="teil2-teaser"><div class="eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + L.NEXT.text + '</div></div><div class="end-btns"><a class="btn primary big" href="' + L.NEXT.href + '">' + L.NEXT.button + '</a></div></div>' : '');
       else reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="lr-label">Status</div><div class="reward">✓ ' + (st.reward || 'geschafft') + '</div></div>';
       end.innerHTML =
         '<div class="eva done-eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + st.outro + '</div></div>' + reveal +
@@ -247,6 +251,8 @@
         return renderGgb(b);
       case 'task':
         return renderTask(b, st);
+      case 'trainer':
+        return renderTrainer(b);
       case 'code':
         return h('section', { class: 'task codeblock', id: 'codeblock' });
     }
@@ -448,6 +454,81 @@
     return box;
   }
 
+  /* ---------- Trainer mit Zufallsaufgaben ---------- */
+  function renderTrainer(b) {
+    var box = h('section', { class: 'task trainer' });
+    state.trainer = state.trainer || {};
+    var stat = state.trainer[b.id] = state.trainer[b.id] || { ok: 0, streak: 0 };
+    box.innerHTML = '<div class="task-head"><h3>' + b.title + '</h3><span class="kind">Zufallsaufgaben</span><span class="status tstat"></span></div>' +
+      (b.html ? '<div class="prompt">' + b.html + '</div>' : '') + '<div class="tq prompt"></div>';
+    var row = h('div', { class: 'inrow' });
+    var lab = h('span', { class: 'lab' });
+    var tin = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'termin', placeholder: 'Term eingeben' });
+    var chk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
+    var nxt = h('button', { class: 'btn', type: 'button' }, 'Neue Aufgabe ↻');
+    row.appendChild(lab); row.appendChild(tin); row.appendChild(chk);
+    box.appendChild(row);
+    var keys = h('div', { class: 'keypad' });
+    [['e^(', 'eˣ'], ['x', 'x'], ['(', '('], [')', ')'], ['^', '^'], ['·', '·'], ['-', '−'], ['⌫', '⌫']].forEach(function (k) {
+      var kb = h('button', { type: 'button' }, k[1]);
+      kb.addEventListener('click', function () {
+        var p = tin.selectionStart != null ? tin.selectionStart : tin.value.length;
+        if (k[0] === '⌫') { if (p > 0) { tin.value = tin.value.slice(0, p - 1) + tin.value.slice(p); p--; } }
+        else { tin.value = tin.value.slice(0, p) + k[0] + tin.value.slice(p); p += k[0].length; }
+        tin.focus(); try { tin.setSelectionRange(p, p); } catch (e) { /* */ }
+        preview();
+      });
+      keys.appendChild(kb);
+    });
+    box.appendChild(keys);
+    var prev = h('div', { class: 'preview' });
+    var fb = h('div', { class: 'feedback' });
+    var sol = h('div', { class: 'loesung' });
+    box.appendChild(prev); box.appendChild(fb); box.appendChild(sol);
+    var btns = h('div', { class: 'end-btns left' }); btns.appendChild(nxt); box.appendChild(btns);
+    var cur = null, tries = 0, done = false;
+    function stats() { $('.tstat', box).textContent = '✓ ' + stat.ok + ' gelöst · Serie ' + stat.streak; }
+    function preview() {
+      if (!tin.value.trim()) { prev.innerHTML = ''; return; }
+      try { prev.innerHTML = '<span class="pv-l">So verstehe ich deine Eingabe:</span> ' + tex(cur.label + ' ' + MathParse.toTex(MathParse.parse(tin.value))); }
+      catch (e) { prev.innerHTML = '<span class="pv-err">' + e.message + '</span>'; }
+    }
+    function fresh() {
+      cur = L.TRAINER[b.gen](); tries = 0; done = false;
+      $('.tq', box).innerHTML = cur.prompt; math($('.tq', box));
+      lab.innerHTML = tex(cur.label);
+      tin.value = ''; tin.disabled = false; chk.disabled = false;
+      prev.innerHTML = ''; fb.className = 'feedback'; fb.innerHTML = '';
+      sol.style.display = 'none'; sol.innerHTML = '';
+      stats();
+    }
+    function showSol() {
+      sol.innerHTML = '<div class="loesung-tag">Lösung</div><p>' + cur.solution + '</p>';
+      sol.style.display = ''; math(sol);
+    }
+    function check() {
+      if (done) return;
+      var tree;
+      try { tree = MathParse.parse(tin.value); } catch (e) { fb.className = 'feedback bad'; fb.textContent = e.message === 'leer' ? 'Bitte gib einen Term ein.' : e.message; return; }
+      if (MathParse.equivalent(tree, cur.answer)) {
+        done = true; stat.ok++; stat.streak++; save(); stats();
+        fb.className = 'feedback ok'; fb.innerHTML = '✓ Richtig!' + (stat.streak >= 5 && stat.streak % 5 === 0 ? ' 🔥 ' + stat.streak + ' in Folge!' : '');
+        tin.disabled = true; chk.disabled = true; showSol();
+      } else {
+        tries++; stat.streak = 0; save(); stats();
+        fb.className = 'feedback bad';
+        fb.innerHTML = tries >= 2 ? '✗ Leider nicht richtig. Hier ist die Lösung. Vergleiche Schritt für Schritt und probiere dann eine neue Aufgabe.' : '✗ Noch nicht richtig. Prüfe Vorzeichen, Faktoren und den Exponenten.';
+        if (tries >= 2) { done = true; tin.disabled = true; chk.disabled = true; showSol(); }
+      }
+    }
+    tin.addEventListener('input', preview);
+    tin.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    chk.addEventListener('click', check);
+    nxt.addEventListener('click', fresh);
+    setTimeout(fresh, 0);
+    return box;
+  }
+
   /* ---------- Kontrollraum: Codewort ---------- */
   function refreshCodeBlock(st, allSolved) {
     var cb = $('#codeblock');
@@ -455,17 +536,17 @@
     if (state.finished) { renderFinish(cb); return; }
     if (!allSolved) {
       cb.className = 'task codeblock locked';
-      cb.innerHTML = '<div class="task-head"><h3>🔒 Gegenmittel freigeben</h3></div><p>Löse zuerst alle Aufgaben im Kontrollraum.</p>';
+      cb.innerHTML = '<div class="task-head"><h3>🔒 ' + ((U.code || {}).title || 'Gegenmittel freigeben') + '</h3></div><p>' + ((U.code || {}).locked || 'Löse zuerst alle Aufgaben im Kontrollraum.') + '</p>';
       return;
     }
     cb.className = 'task codeblock';
-    cb.innerHTML = '<div class="task-head"><h3>Gegenmittel freigeben</h3></div>' +
-      '<p>Deine gesammelten Buchstaben (Räume 1–7):</p><div class="codeleiste gross">' +
+    cb.innerHTML = '<div class="task-head"><h3>' + ((U.code || {}).title || 'Gegenmittel freigeben') + '</h3></div>' +
+      '<p>' + ((U.code || {}).label || 'Deine gesammelten Buchstaben (Räume 1–7):') + '</p><div class="codeleiste gross">' +
       letters().map(function (l) { return '<span class="voll">' + l + '</span>'; }).join('') +
       '</div><p>Gib das Codewort ein:</p>';
     var row = h('div', { class: 'inrow' });
     var inp = h('input', { type: 'text', class: 'codein', autocomplete: 'off', autocapitalize: 'characters', maxlength: 12, placeholder: 'CODEWORT' });
-    var btn = h('button', { class: 'btn primary', type: 'button' }, 'Gegenmittel starten');
+    var btn = h('button', { class: 'btn primary', type: 'button' }, (U.code || {}).button || 'Gegenmittel starten');
     var fb = h('div', { class: 'feedback' });
     row.appendChild(inp); row.appendChild(btn);
     cb.appendChild(row); cb.appendChild(fb);
@@ -484,6 +565,15 @@
   function renderFinish(cb, fresh) {
     cb.className = 'task codeblock finished' + (fresh ? ' anim' : '');
     var mins = Math.round(state.activeSec / 60);
+    if (L.finishHtml) {
+      cb.innerHTML = L.finishHtml(state, mins);
+      math(cb);
+      cb.querySelectorAll('.selbst input').forEach(function (r) {
+        r.addEventListener('change', function () { state.selbst[r.name.slice(2)] = +r.value; save(); });
+      });
+      updateCode();
+      return;
+    }
     cb.innerHTML =
       '<div class="win"><div class="win-icon">🧪</div><h3>Gegenmittel aktiviert!</h3>' +
       '<p>Die Kultur ist neutralisiert, das Labor ist gerettet. Danke für deinen Einsatz!</p>' +

@@ -654,5 +654,6 @@
   /* Wiedereinstiegscodes: Code nach Raum n öffnet Raum n+1 (auch auf einem anderen Gerät) */
   var CODES = { s1: 'ZELLE', s2: 'PIPETTE', s3: 'TRESOR', s4: 'ARCHIV', s5: 'SCANNER', s6: 'SPIEGEL', s7: 'REAKTOR', s8: 'MUTANT', s9: 'HELIX', s10: 'LABORPROFI' };
 
-  global.LABOR = { INTRO: INTRO, STATIONS: STATIONS, CODEWORT: CODEWORT, SELBST: SELBST, UEBEN: UEBEN, CODES: CODES, UEBEN2: UEBEN2 };
+  global.LABOR = { INTRO: INTRO, STATIONS: STATIONS, CODEWORT: CODEWORT, SELBST: SELBST, UEBEN: UEBEN, CODES: CODES, UEBEN2: UEBEN2,
+    NEXT: { href: 'experten.html', button: 'Zum Expertenlabor →', text: 'Die Laborleitung hat von deinem Erfolg gehört und lädt dich zur <strong>Expertenprüfung</strong> ein: vertiefende Aufgaben und Klausurtraining.' } };
 })(window);

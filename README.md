@@ -22,6 +22,22 @@ und mit jedem gelösten Raum erhalten sie einen Buchstaben des Notfall-Codes **A
 
 Teil 1 dauert etwa 165 Minuten, Teil 2 etwa 80 Minuten. Abschlusscode Teil 1: **ANTIDOT**, Teil 2: **PRODUKT**.
 
+## Expertenlabor (Vertiefung und Klausurtraining)
+
+Zweiter Link: `…/labor-e/experten.html`. Hier wird der gesamte Klausurstoff (Räume 1–10) verknüpft und geübt, dazu kommt die Rekonstruktion im Sachkontext. Alle Räume sind von Anfang an offen. Abschlusscode: **EULER**. Der Fortschritt wird getrennt vom eigentlichen Lernpfad gespeichert.
+
+| Raum | Inhalt | ca. |
+|---|---|---|
+| 1 Parameterlabor | c·e^(ax)+d: Monotonie, Krümmung, Asymptote; Parameter aus Bedingungen bestimmen | 30 min |
+| 2 Tangenten-Werkstatt | Tangenten und Normalen, auch mit Ketten- und Produktregel; kleiner Beweis | 35 min |
+| 3 Übersetzungsbüro | Rekonstruktion: Sachtexte in Bedingungen übersetzen, Steckbriefaufgabe | 25 min |
+| 4 Rekonstruktionslabor | Straße knickfrei an eˣ anschließen (Buch S. 42 Nr. 17), Medikamentenmodell rekonstruieren | 35 min |
+| 5 Analyse-Labor Pro | Funktionsuntersuchung im Sachkontext f(t) = 10t·e^(−0,5t), mit GeoGebra-Teil | 40 min |
+| 6 Prüfungssimulation | Probeklausur: Teil A ohne Hilfsmittel (12 P.), Teil B mit GeoGebra (16 P.), mit Erwartungshorizont | 40 min |
+| Bonus: Trainingslager | Endlos viele Zufallsaufgaben: Kettenregel, Produktregel, Tangenten | beliebig |
+
+Wiedereinstiegscodes im Expertenlabor: PARAMETER, TANGENTE, BEDINGUNG, STRASSE, WIRKSTOFF, ZERTIFIKAT (nach Raum 1–6).
+
 ## Wiedereinstiegscodes
 
 Nach jedem Raum erscheint ein Code, den die Schüler ins Heft schreiben. Auf dem Lageplan öffnet er auf jedem Gerät wieder den nächsten Raum.
