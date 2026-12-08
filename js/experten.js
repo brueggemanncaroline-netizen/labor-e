@@ -166,7 +166,7 @@
               <li>„Die Rutsche beginnt im Ursprung waagerecht.“ [[0]]</li>
               <li>„Bei $x=3$ hat die Kurve ihren höchsten Punkt.“ [[1]]</li>
               <li>„Bei $x=-1$ wechselt die Kurve von einer Links- in eine Rechtskurve.“ [[2]]</li>
-              <li>„Zu Beginn beträgt die Wachstumsgeschwindigkeit 3 Tiere pro Tag.“ [[3]]</li>
+              <li>„Zu Beginn nimmt der Bestand um 3 Tiere pro Tag zu.“ [[3]]</li>
               <li>„Der Anfangsbestand beträgt 20 Tiere.“ [[4]]</li>
               <li>„Bei $x=4$ geht die Straße knickfrei in die Kurve $g$ über.“ [[5]]</li>
             </ul>`,
@@ -383,7 +383,7 @@
     { thema: 'Parameter und Eigenschaften', aufgaben: 'S. 42 Nr. 14, 15; S. 46 Nr. 10' },
     { thema: 'Tangenten und Normalen', aufgaben: 'S. 42 Nr. 11; S. 46 Nr. 9 b; S. 49 Nr. 10' },
     { thema: 'Funktionsuntersuchung mit Produktregel', aufgaben: 'S. 49 Nr. 13, 14, 15; S. 58 Nr. 15 a, b' },
-    { thema: 'Klausurtraining', aufgaben: 'S. 64 Nr. 2; S. 65 Nr. 8; S. 66 Nr. 4, 5' }
+    { thema: 'Gemischte Aufgaben', aufgaben: 'S. 65 Nr. 8; S. 66 Nr. 1, 4, 5' }
   ];
 
 
