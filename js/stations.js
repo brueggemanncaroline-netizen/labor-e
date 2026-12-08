@@ -648,7 +648,7 @@
   var UEBEN2 = [
     { thema: 'Produktregel', aufgaben: 'S. 48 Nr. 1 a–c, 2, 3' },
     { thema: 'Produkt- und Kettenregel', aufgaben: 'S. 48 Nr. 5 b–f; S. 49 Nr. 12' },
-    { thema: 'Tangenten, Nullstellen, Extrempunkte', aufgaben: 'S. 49 Nr. 10, 14 a; S. 58 Nr. 15 a' }
+    { thema: 'Tangenten, Nullstellen, Extrempunkte', aufgaben: 'S. 49 Nr. 10, 14 a' }
   ];
 
   /* Wiedereinstiegscodes: Code nach Raum n öffnet Raum n+1 (auch auf einem anderen Gerät) */

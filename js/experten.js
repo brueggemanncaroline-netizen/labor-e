@@ -166,8 +166,8 @@
               <li>„Die Rutsche beginnt im Ursprung waagerecht.“ [[0]]</li>
               <li>„Bei $x=3$ hat die Kurve ihren höchsten Punkt.“ [[1]]</li>
               <li>„Bei $x=-1$ wechselt die Kurve von einer Links- in eine Rechtskurve.“ [[2]]</li>
-              <li>„Zu Beginn nimmt der Bestand um 3 Tiere pro Tag zu.“ [[3]]</li>
-              <li>„Der Anfangsbestand beträgt 20 Tiere.“ [[4]]</li>
+              <li>„Zu Beginn steigt der Wasserstand um 3 cm pro Stunde.“ [[3]]</li>
+              <li>„Zu Beginn beträgt der Wasserstand 20 cm.“ [[4]]</li>
               <li>„Bei $x=4$ geht die Straße knickfrei in die Kurve $g$ über.“ [[5]]</li>
             </ul>`,
           gaps: [
@@ -239,14 +239,14 @@
         { type: 'task', kind: 'num', id: 'x4-nord', title: 'Nördlichster Punkt',
           prompt: R`Wie weit (in LE) liegt der nördlichste Punkt der Straße nördlich der $x$-Achse? Berechne $g(4)$ auf zwei Nachkommastellen.`,
           label: R`g(4) \approx`, answer: 6.7957, tol: 0.006 },
-        { type: 'task', kind: 'term', id: 'x4-med', title: 'Rekonstruktion mit e: Medikament',
-          prompt: R`Die Wirkstoffmenge im Blut wird durch $m(t)=c\cdot e^{at}$ modelliert ($t$ in Stunden, $m$ in mg). Zu Beginn sind 50 mg im Blut, und die Menge nimmt zu Beginn um 10 mg pro Stunde ab. Bestimme $m(t)$.`,
-          label: R`m(t) =`, answer: '50e^(-0.2t)',
-          hints: [R`Übersetze: $m(0)=50$ und $m'(0)=-10$.`, R`$m'(t)=a\cdot c\cdot e^{at}$, also $m'(0)=a\cdot 50=-10$.`],
-          wrongs: [{ a: '50e^(0.2t)', fb: R`Die Menge <em>nimmt ab</em>, also ist $m'(0)=-10$ und $a$ negativ.` }, { a: '50e^(-10t)', fb: R`Aus $m'(0)=a\cdot c$ folgt $a=\frac{-10}{50}$.` }] },
-        { type: 'task', kind: 'num', id: 'x4-med3', title: 'Nach 3 Stunden',
-          prompt: R`Wie viel Wirkstoff ist nach 3 Stunden noch im Blut? (GeoGebra erlaubt, zwei Nachkommastellen)`,
-          label: R`m(3) \approx`, answer: 27.4406, tol: 0.006 },
+        { type: 'task', kind: 'term', id: 'x4-rutsche', title: 'Rekonstruktion mit e: Rutsche',
+          prompt: R`Auf dem Spielplatz des Forschungszentrums wird das Profil einer Rutsche durch $f(x)=c\cdot e^{ax}$ beschrieben ($x$ und $f(x)$ in Metern). Die Rutsche beginnt im Punkt $P(0/4)$ und hat dort die Steigung $-2$. Bestimme $f(x)$.`,
+          label: R`f(x) =`, answer: '4e^(-0.5x)',
+          hints: [R`Übersetze: $f(0)=4$ und $f'(0)=-2$.`, R`$f'(x)=a\cdot c\cdot e^{ax}$, also $f'(0)=a\cdot 4=-2$.`],
+          wrongs: [{ a: '4e^(0.5x)', fb: R`Die Rutsche fällt, also ist $f'(0)=-2$ und $a$ negativ.` }, { a: '4e^(-2x)', fb: R`Aus $f'(0)=a\cdot c$ folgt $a=\frac{-2}{4}$.` }] },
+        { type: 'task', kind: 'num', id: 'x4-rutsche3', title: 'Höhe nach 3 Metern',
+          prompt: R`Wie hoch ist die Rutsche 3 Meter (waagerecht gemessen) nach dem Startpunkt? (GeoGebra erlaubt, zwei Nachkommastellen)`,
+          label: R`f(3) \approx`, answer: 0.8925, tol: 0.006 },
         { type: 'task', kind: 'heft', id: 'x4-heft', title: 'Heft-Checkpoint: Klausuraufgabe',
           prompt: R`Schreibe die Lösung der Straßen-Aufgabe vollständig ins Heft: Ansatz, Bedingungen mit Begründung, Gleichungssystem, Lösungsweg, Ergebnis und Antwortsatz.`,
           solution: R`
@@ -302,13 +302,6 @@
           prompt: R`Der Wirkstoff wirkt nur bei einer Konzentration von mindestens 2 mg/l. Bestimme mit GeoGebra, ab welchem Zeitpunkt (nach dem Maximum) die Konzentration unter 2 mg/l fällt (zwei Nachkommastellen).`,
           label: R`t \approx`, answer: 7.1543, tol: 0.012,
           hints: [R`Gib in GeoGebra ein: <code>f(x)=10x*exp(-0.5x)</code> und <code>y=2</code>, dann <code>Schneide(f, y=2)</code>.`] },
-        { type: 'task', kind: 'mc', id: 'x5-lang', title: 'f) Langfristig',
-          prompt: R`Wie verhält sich die Konzentration langfristig, also für $t\to\infty$?`,
-          options: [
-            { t: R`$f(t)\to 0$, denn $e^{-0{,}5t}$ geht schneller gegen 0, als $10t$ wächst.`, ok: true, fb: R`Richtig: Die e-Funktion „gewinnt“ gegen jede Potenz von $t$.` },
-            { t: R`$f(t)\to\infty$, denn $10t$ wird beliebig groß.`, fb: R`Schau in den Wirkstoff-Monitor: Der Graph nähert sich der $t$-Achse.` },
-            { t: R`$f(t)\to 10$`, fb: R`Schau dir den Graphen für große $t$ an.` }
-          ] },
         { type: 'task', kind: 'heft', id: 'x5-heft', title: 'Heft-Checkpoint: Nachweis',
           prompt: R`Weise rechnerisch nach, dass $f''(t)=(2{,}5t-10)\,e^{-0{,}5t}$ gilt und dass bei $t=4$ tatsächlich eine Wendestelle vorliegt.`,
           solution: R`
@@ -340,12 +333,12 @@
         { type: 'task', kind: 'heft', id: 'x6-b', title: '🧮 Teil B – mit GeoGebra (16 Punkte)',
           prompt: R`
             <p>Nach einer Störung wird die Temperatur in einem Brutschrank durch $T(t)=37+4t\cdot e^{-0{,}5t}$ beschrieben ($t$ in Stunden nach der Störung, $T$ in °C).</p>
-            <p><strong>a)</strong> (2 P.) Gib die Temperatur zum Zeitpunkt der Störung an und beschreibe das Verhalten von $T$ für $t\to\infty$ im Sachzusammenhang.</p>
+            <p><strong>a)</strong> (2 P.) Gib die Temperatur zum Zeitpunkt der Störung an und berechne die Temperatur 6 Stunden nach der Störung.</p>
             <p><strong>b)</strong> (5 P.) Bestimme rechnerisch den Zeitpunkt der höchsten Temperatur und die Höchsttemperatur. (Kontrolle: $T'(t)=(4-2t)\,e^{-0{,}5t}$)</p>
             <p><strong>c)</strong> (5 P.) Es gilt $T''(t)=(t-4)\,e^{-0{,}5t}$. Bestimme den Zeitpunkt, zu dem die Temperatur am stärksten sinkt, und gib die Änderungsrate zu diesem Zeitpunkt an.</p>
             <p><strong>d)</strong> (4 P.) Der Brutschrank gilt wieder als stabil, sobald die Temperatur nach dem Maximum unter 37,5 °C sinkt. Bestimme diesen Zeitpunkt mit GeoGebra.</p>`,
           solution: R`
-            <p><strong>a)</strong> $T(0)=37$: Zum Zeitpunkt der Störung hat der Brutschrank 37 °C (1 P.). Für $t\to\infty$ geht $4t\cdot e^{-0{,}5t}\to 0$, also $T(t)\to 37$. Die Temperatur pendelt sich langfristig wieder bei 37 °C ein (1 P.).</p>
+            <p><strong>a)</strong> $T(0)=37$: Zum Zeitpunkt der Störung hat der Brutschrank 37 °C (1 P.). $T(6)=37+24e^{-3}\approx 38{,}19$: Nach 6 Stunden sind es etwa 38,2 °C (1 P.).</p>
             <p><strong>b)</strong> $T'(t)=4e^{-0{,}5t}+4t\cdot(-0{,}5)e^{-0{,}5t}=(4-2t)\,e^{-0{,}5t}$ (2 P.)<br>
             $T'(t)=0 \Leftrightarrow 4-2t=0 \Leftrightarrow t=2$ (1 P.); &nbsp; $T''(2)=-2e^{-1}\lt 0$, also Maximum (1 P.)<br>
             $T(2)=37+8e^{-1}\approx 39{,}94$. Nach 2 Stunden ist die Temperatur mit etwa 39,9 °C am höchsten (1 P.).</p>
@@ -382,7 +375,7 @@
   var UEBEN = [
     { thema: 'Parameter und Eigenschaften', aufgaben: 'S. 42 Nr. 14, 15; S. 46 Nr. 10' },
     { thema: 'Tangenten und Normalen', aufgaben: 'S. 42 Nr. 11; S. 46 Nr. 9 b; S. 49 Nr. 10' },
-    { thema: 'Funktionsuntersuchung mit Produktregel', aufgaben: 'S. 49 Nr. 13, 14, 15; S. 58 Nr. 15 a, b' },
+    { thema: 'Funktionsuntersuchung mit Produktregel', aufgaben: 'S. 49 Nr. 13, 14, 15' },
     { thema: 'Gemischte Aufgaben', aufgaben: 'S. 65 Nr. 8; S. 66 Nr. 1, 4, 5' }
   ];
 
