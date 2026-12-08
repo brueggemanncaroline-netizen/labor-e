@@ -289,3 +289,16 @@ h3.teil { margin: 26px 0 0; font-size: 1.05rem; text-transform: uppercase; lette
 .cmark { font-weight: 800; font-size: 1.2rem; width: 24px; }
 .cmark.good { color: var(--ok); } .cmark.bad { color: var(--bad); }
 .preview.small { min-height: 0; margin: -2px 0 4px 150px; font-size: .95rem; }
+
+/* Karofläche */
+.notes-holder { margin: 8px 0; }
+.btn.padbtn { min-height: 38px; padding: 6px 14px; font-size: .95rem; border-style: dashed; }
+.pad { border: 1.5px solid #9ec5e8; border-radius: 10px; overflow: hidden; background: #fff; }
+.pad-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: #e3effa; position: sticky; top: 0; }
+.pad-title { font-weight: 700; color: #0d47a1; margin-right: 6px; font-size: .95rem; }
+.pad-bar button { font: inherit; font-size: .88rem; min-height: 34px; min-width: 34px; padding: 4px 10px; border-radius: 8px; border: 1px solid #b8c6cf; background: #fff; cursor: pointer; color: var(--ink); touch-action: manipulation; }
+.pad-bar button.on { border-color: var(--accent); box-shadow: 0 0 0 2px #9fdcd6; }
+.pad-bar .pc i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: middle; }
+.pad-area { background-color: #fff; background-image: linear-gradient(#c9dbe8 1px, transparent 1px), linear-gradient(90deg, #c9dbe8 1px, transparent 1px); background-size: 15px 15px; line-height: 0; }
+.pad-area canvas { display: block; cursor: crosshair; }
+.pad-hint { font-size: .8rem; color: var(--muted); padding: 4px 10px 6px; background: #f6fafc; }

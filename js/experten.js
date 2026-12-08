@@ -571,7 +571,8 @@
       '<h3>Weiter üben im Buch</h3><ul class="ueben">' +
       UEBEN.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
       '<div class="end-btns"><a class="btn" href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">📄 Merkblatt e-Funktion</a>' +
-      '<a class="btn" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Produktregel</a></div>' +
+      '<a class="btn" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Produktregel</a>' +
+      '<button type="button" class="btn primary dl-notes">⬇ Meine Mitschrift als PDF</button></div>' +
       '<div class="recode">📓 Wiedereinstiegscode (ins Heft schreiben): <b>' + CODES.x6 + '</b></div>';
   }
 

@@ -225,7 +225,7 @@
       else if (st.exitCode) reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="win-icon">🏆</div><div class="lr-label">Abschlusscode Teil 2 · zeig ihn deiner Lehrkraft</div><div class="lr-letter klein">' + st.exitCode + '</div>' +
         '<div class="zeit">Bearbeitungszeit Teil 2: ca. ' + Math.round((state.activeSec2 || 0) / 60) + ' min</div></div>' +
         '<h3>Weiter üben im Buch</h3><ul class="ueben">' + L.UEBEN2.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
-        '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Teil 2 (PDF) öffnen</a></div>' +
+        '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Teil 2 (PDF) öffnen</a><button type="button" class="btn dl-notes">⬇ Meine Mitschrift als PDF</button></div>' +
         (L.NEXT ? '<div class="teil2-teaser"><div class="eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + L.NEXT.text + '</div></div><div class="end-btns"><a class="btn primary big" href="' + L.NEXT.href + '">' + L.NEXT.button + '</a></div></div>' : '');
       else reveal = '<div class="letter-reveal' + (firstTime ? ' anim' : '') + '"><div class="lr-label">Status</div><div class="reward">✓ ' + (st.reward || 'geschafft') + '</div></div>';
       end.innerHTML =
@@ -265,6 +265,7 @@
     var kindLabel = { mc: 'Auswahl', num: 'Zahl eingeben', term: 'Term eingeben', select: 'Lückentext', match: 'Zuordnung', heft: '📓 Heft', heftcheck: '📓 Heft + Ergebniskontrolle' }[t.kind];
     box.innerHTML = '<div class="task-head"><h3>' + (t.title || 'Aufgabe') + '</h3><span class="kind">' + kindLabel + '</span><span class="status"></span></div>' +
       (t.prompt ? '<div class="prompt">' + t.prompt + '</div>' : '');
+    box.appendChild(notesHolder(STORE + ':' + t.id, t.kind === 'heft' || t.kind === 'heftcheck'));
     var body = h('div', { class: 'task-body' });
     box.appendChild(body);
     var fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
@@ -415,7 +416,7 @@
     }
 
     if (t.kind === 'heftcheck') {
-      body.appendChild(h('p', { class: 'heft-hinweis' }, '📓 Löse die Aufgabe <strong>vollständig im Heft</strong> mit Rechenweg. Trage hier danach nur deine <strong>Endergebnisse</strong> zur Kontrolle ein (Dezimalzahlen auf zwei Nachkommastellen gerundet).'));
+      body.appendChild(h('p', { class: 'heft-hinweis' }, '📓 Löse die Aufgabe <strong>vollständig mit Rechenweg</strong>, im Heft oder auf der Karofläche. Trage hier danach nur deine <strong>Endergebnisse</strong> zur Kontrolle ein (Dezimalzahlen auf zwei Nachkommastellen gerundet).'));
       var grid2 = h('div', { class: 'checks' });
       var fields = t.checks.map(function (c, i) {
         var row = h('div', { class: 'checkrow' });
@@ -472,7 +473,7 @@
     if (t.kind === 'heft') {
       var sol = h('div', { class: 'loesung' }, '<div class="loesung-tag">Musterlösung</div>' + t.solution);
       var step = h('div', { class: 'heftsteps' });
-      var b1 = h('button', { class: 'btn', type: 'button' }, '📓 Ich habe die Aufgabe im Heft gelöst. Musterlösung zeigen');
+      var b1 = h('button', { class: 'btn', type: 'button' }, '📓 Ich habe die Aufgabe gelöst. Musterlösung zeigen');
       var self = h('div', { class: 'selfcheck' },
         '<p>Vergleiche mit deinem Heft:</p>');
       var ok1 = h('button', { class: 'btn check', type: 'button' }, '✓ Alles richtig');
@@ -540,6 +541,7 @@
     var fb = h('div', { class: 'feedback' });
     var sol = h('div', { class: 'loesung' });
     box.appendChild(prev); box.appendChild(fb); box.appendChild(sol);
+    box.appendChild(notesHolder(STORE + ':' + b.id, false));
     var btns = h('div', { class: 'end-btns left' }); btns.appendChild(nxt); box.appendChild(btns);
     var cur = null, tries = 0, done = false;
     function stats() { $('.tstat', box).textContent = '✓ ' + stat.ok + ' gelöst · Serie ' + stat.streak; }
@@ -643,7 +645,7 @@
       }).join('') + '</table>' +
       '<h3>Weiter üben im Buch</h3><ul class="ueben">' +
       L.UEBEN.map(function (u) { return '<li><b>' + u.thema + ':</b> ' + u.aufgaben + '</li>'; }).join('') + '</ul>' +
-      '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">📄 Merkblatt (PDF) öffnen</a></div>' +
+      '<div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_e-Funktion.pdf" target="_blank" rel="noopener">📄 Merkblatt (PDF) öffnen</a><button type="button" class="btn dl-notes">⬇ Meine Mitschrift als PDF</button></div>' +
       '<div class="recode">📓 Wiedereinstiegscode (ins Heft schreiben): <b>' + L.CODES.s8 + '</b></div>' +
       '<div class="teil2-teaser"><div class="eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">Moment … die Sensoren schlagen wieder aus. Die Kultur ist <strong>mutiert</strong>! Wenn du noch Zeit hast oder deine Lehrkraft es sagt, geht es weiter mit Teil 2.</div></div>' +
       '<div class="end-btns"><a class="btn primary big" href="#s9">Teil 2: Die Mutation →</a></div></div>';
@@ -716,6 +718,59 @@
   }
 
   /* ---------- Fußzeile ---------- */
+  /* ---------- Karofläche und Mitschrift ---------- */
+  function notesHolder(key, open) {
+    var holder = h('div', { class: 'notes-holder' });
+    if (!window.Notes) return holder;
+    var opened = false;
+    var btn = h('button', { class: 'btn padbtn', type: 'button' }, '✏️ Karofläche zum Rechnen öffnen');
+    function openPad() {
+      if (opened) return; opened = true;
+      btn.remove(); holder.appendChild(Notes.pad(key));
+    }
+    btn.addEventListener('click', openPad);
+    holder.appendChild(btn);
+    if (open) openPad();
+    else Notes.hasNotes(key).then(function (has) { if (has) openPad(); });
+    return holder;
+  }
+  function plain(t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\$/g, '').replace(/\\[a-z]+/g, '').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim(); }
+  function downloadNotes(btn) {
+    if (!window.Notes) return;
+    var items = [];
+    L.STATIONS.forEach(function (st) {
+      st.blocks.forEach(function (b) {
+        if (b.type === 'task' || b.type === 'trainer') items.push({ key: STORE + ':' + b.id, room: (st.bonus ? 'Bonus' : 'Raum ' + st.nr) + ' – ' + st.title, task: plain(b.title || 'Aufgabe') });
+      });
+    });
+    var summary = ['#Fortschritt'];
+    L.STATIONS.forEach(function (st) {
+      if (st.bonus) return;
+      var n = tasksOf(st).length, k = solvedCount(st);
+      summary.push((state.done[st.id] ? '[x] ' : '[  ] ') + 'Raum ' + st.nr + ' – ' + st.title + ': ' + k + ' von ' + n + ' Aufgaben gelöst' + (st.letter && state.done[st.id] ? ' (Buchstabe ' + st.letter + ')' : ''));
+    });
+    if (state.finished) summary.push('Abschlusscode: ' + L.CODEWORT);
+    var lastCode = null;
+    L.STATIONS.forEach(function (st) { if (state.done[st.id] && L.CODES && L.CODES[st.id]) lastCode = L.CODES[st.id]; });
+    if (lastCode) summary.push('Letzter Wiedereinstiegscode: ' + lastCode);
+    if (L.SELBST && Object.keys(state.selbst).length) {
+      summary.push('#Selbsteinschätzung');
+      var stufen = ['sicher', 'ganz gut', 'noch unsicher'];
+      L.SELBST.forEach(function (sx, i) { if (state.selbst[i] != null) summary.push('Ich kann ' + sx + ' – ' + stufen[state.selbst[i]]); });
+    }
+    summary.push('#Meine Notizen');
+    summary.push('Auf den folgenden Seiten stehen alle Aufgaben, zu denen du etwas auf der Karofläche geschrieben hast.');
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.textContent = 'PDF wird erstellt …'; btn.disabled = true; }
+    Notes.exportPdf({ title: U.title || 'Labor e', filename: (U.title || 'Labor e').replace(/\s+/g, '-') + '_Mitschrift.pdf', summary: summary, items: items })
+      .catch(function () { window.alert && window.alert('Das PDF konnte leider nicht erstellt werden.'); })
+      .then(function () { if (btn) { btn.textContent = old; btn.disabled = false; } });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.dl-notes');
+    if (b) { e.preventDefault(); downloadNotes(b); }
+  });
+
   function initFooter() {
     var r = $('#reset');
     if (r) r.addEventListener('click', function (e) {
