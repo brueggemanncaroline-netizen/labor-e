@@ -128,7 +128,7 @@
             view: [-5, 3, -1.5, 6],
             commands: [
               'f(x) = exp(x)', 's = Slider(-3, 1.6, 0.1)', 'SetValue(s, 1)',
-              'P = (s, f(s))', 't = Tangent(P, f)', 'N = Intersect(t, xAxis)',
+              'P = (s, f(s))', 'm = exp(s)', 't(x) = m (x - s) + exp(s)', 'N = (s - exp(s) / m, 0)',
               'Abstand = s - x(N)'
             ],
             colors: { f: [21, 101, 192], t: [230, 81, 0], P: [21, 101, 192], N: [198, 40, 40] },

@@ -233,8 +233,8 @@
             commands: [
               's = Slider(-3, 2, 0.1)', 'SetValue(s, 1)',
               'f(x) = exp(x)', 'P = (s, f(s))',
-              't = Tangent(P, f)',
-              'y_P = f(s)', "m = f'(s)"
+              'm = exp(s)', 'y_P = exp(s)',
+              't(x) = m (x - s) + y_P'
             ],
             colors: { f: [21, 101, 192], P: [21, 101, 192], t: [230, 81, 0] },
             fixed: ['f', 't', 'y_P', 'm']
