@@ -262,7 +262,7 @@
   /* ---------- Aufgaben ---------- */
   function renderTask(t, st) {
     var box = h('section', { class: 'task', id: 'task-' + t.id });
-    var kindLabel = { mc: 'Auswahl', num: 'Zahl eingeben', term: 'Term eingeben', select: 'Lückentext', match: 'Zuordnung', heft: '📓 Heft' }[t.kind];
+    var kindLabel = { mc: 'Auswahl', num: 'Zahl eingeben', term: 'Term eingeben', select: 'Lückentext', match: 'Zuordnung', heft: '📓 Heft', heftcheck: '📓 Heft + Ergebniskontrolle' }[t.kind];
     box.innerHTML = '<div class="task-head"><h3>' + (t.title || 'Aufgabe') + '</h3><span class="kind">' + kindLabel + '</span><span class="status"></span></div>' +
       (t.prompt ? '<div class="prompt">' + t.prompt + '</div>' : '');
     var body = h('div', { class: 'task-body' });
@@ -412,6 +412,61 @@
         if (!wrong && !empty) setSolved('✓ Alle Sensoren richtig zugeordnet!');
         else setWrong(empty ? '✗ Ordne bitte jedem Graphen einen Term zu.' : '✗ ' + wrong + ' Zuordnung' + (wrong === 1 ? ' ist' : 'en sind') + ' noch falsch.');
       });
+    }
+
+    if (t.kind === 'heftcheck') {
+      body.appendChild(h('p', { class: 'heft-hinweis' }, '📓 Löse die Aufgabe <strong>vollständig im Heft</strong> mit Rechenweg. Trage hier danach nur deine <strong>Endergebnisse</strong> zur Kontrolle ein (Dezimalzahlen auf zwei Nachkommastellen gerundet).'));
+      var grid2 = h('div', { class: 'checks' });
+      var fields = t.checks.map(function (c, i) {
+        var row = h('div', { class: 'checkrow' });
+        row.innerHTML = '<span class="lab">' + tex(c.label) + '</span>';
+        var inp = h('input', c.term ? { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'termin', placeholder: 'Term' } : { type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'numin', placeholder: 'Zahl' });
+        var mark = h('span', { class: 'cmark' });
+        row.appendChild(inp); row.appendChild(mark);
+        var pv = null;
+        if (c.term) {
+          pv = h('div', { class: 'preview small' });
+          inp.addEventListener('input', function () {
+            if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+            try { pv.innerHTML = tex(c.label + ' ' + MathParse.toTex(MathParse.parse(inp.value))); } catch (e) { pv.innerHTML = '<span class="pv-err">' + e.message + '</span>'; }
+          });
+        }
+        grid2.appendChild(row); if (pv) grid2.appendChild(pv);
+        if (already) { inp.value = c.term ? c.answer : String(Math.round(c.answer * 100) / 100).replace('.', ','); mark.textContent = '✓'; mark.className = 'cmark good'; }
+        return { c: c, inp: inp, mark: mark };
+      });
+      body.appendChild(grid2);
+      var cbtn = h('button', { class: 'btn check', type: 'button' }, 'Ergebnisse prüfen');
+      body.appendChild(cbtn);
+      var sol2 = h('div', { class: 'loesung' }, '<div class="loesung-tag">Musterlösung</div>' + t.solution);
+      sol2.style.display = 'none';
+      var after = h('div', { class: 'selfcheck' });
+      after.style.display = 'none';
+      var fixed = h('button', { class: 'btn check', type: 'button' }, '✎ Fehler gefunden und im Heft verbessert');
+      after.appendChild(fixed);
+      var showbtn = h('button', { class: 'btn hintbtn', type: 'button' }, 'Ich komme nicht weiter: Musterlösung zeigen');
+      showbtn.style.display = 'none';
+      body.appendChild(showbtn); body.appendChild(sol2); body.appendChild(after);
+      var attempts = 0;
+      function showSolution() { sol2.style.display = ''; math(sol2); showbtn.style.display = 'none'; if (!state.solved[t.id]) after.style.display = ''; }
+      cbtn.addEventListener('click', function () {
+        var wrong = 0, empty = 0;
+        fields.forEach(function (f) {
+          var ok = false, v = f.inp.value.trim();
+          if (!v) { empty++; f.mark.textContent = '?'; f.mark.className = 'cmark bad'; return; }
+          if (f.c.term) { try { ok = MathParse.equivalent(MathParse.parse(v), f.c.answer); } catch (e) { ok = false; } }
+          else { var n = parseNum(v); ok = !isNaN(n) && Math.abs(n - f.c.answer) <= (f.c.tol || 0.01) + 1e-9; }
+          f.mark.textContent = ok ? '✓' : '✗'; f.mark.className = 'cmark ' + (ok ? 'good' : 'bad');
+          if (!ok) wrong++;
+        });
+        if (!wrong && !empty) { setSolved('✓ Alle Endergebnisse stimmen! Vergleiche trotzdem deinen Rechenweg mit der Musterlösung.'); showSolution(); after.style.display = 'none'; return; }
+        attempts++;
+        setWrong(empty ? '✗ Trage bitte alle Endergebnisse ein.' : '✗ ' + wrong + ' Ergebnis' + (wrong === 1 ? ' stimmt' : 'se stimmen') + ' noch nicht. Suche den Fehler in deinem Rechenweg.');
+        if (attempts >= 2) showbtn.style.display = '';
+      });
+      showbtn.addEventListener('click', showSolution);
+      fixed.addEventListener('click', function () { setSolved('✓ Gut, dass du deinen Fehler gefunden hast. Genau so lernt man!'); after.style.display = 'none'; });
+      if (already) { sol2.style.display = ''; }
     }
 
     if (t.kind === 'heft') {

@@ -281,3 +281,11 @@ h3.teil { margin: 26px 0 0; font-size: 1.05rem; text-transform: uppercase; lette
 .letter-reveal .win-icon { font-size: 3rem; }
 .task.trainer { border-color: #9ec5e8; }
 .end-btns.left { justify-content: flex-start; }
+.heft-hinweis { background: #fff8e1; border-left: 4px solid #f2c94c; padding: 8px 12px; border-radius: 4px; margin: 6px 0 10px; }
+.checks { display: grid; gap: 8px; }
+.checkrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.checkrow .lab { min-width: 140px; }
+.checkrow input.termin { flex: 1; min-width: 180px; }
+.cmark { font-weight: 800; font-size: 1.2rem; width: 24px; }
+.cmark.good { color: var(--ok); } .cmark.bad { color: var(--bad); }
+.preview.small { min-height: 0; margin: -2px 0 4px 150px; font-size: .95rem; }

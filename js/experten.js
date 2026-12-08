@@ -23,7 +23,7 @@
       id: 'x1', nr: 1, title: 'Parameterlabor', icon: '🎚️', letter: 'E', minutes: 30,
       topic: 'Funktionen der Form c·e^(ax) + d untersuchen und Parameter bestimmen',
       blocks: [
-        { type: 'story', html: R`Erste Prüfung: Im Parameterlabor laufen alle Modelle mit der Form $f(x)=c\cdot e^{ax}+d$. Ein Experte muss sofort sehen, wie $c$, $a$ und $d$ den Graphen beeinflussen. Und umgekehrt muss er die Parameter aus Messdaten bestimmen können.` },
+        { type: 'story', html: R`Erste Prüfung: Im Parameterlabor laufen alle Modelle mit der Form $f(x)=c\cdot e^{ax}+d$. Ein Experte muss sofort sehen, wie $c$, $a$ und $d$ den Graphen beeinflussen. Und umgekehrt muss er die Parameter aus Bedingungen bestimmen können.` },
         { type: 'ggb', id: 'ggb-param', title: 'Parameter-Regler',
           html: R`<p>Untersuche mit den Reglern, wie $c$, $a$ und $d$ den Graphen von $f(x)=c\cdot e^{ax}+d$ verändern. Achte auf Monotonie, Krümmung, die Asymptote (rot) und den Schnittpunkt mit der $y$-Achse.</p>`,
           ggb: {
@@ -62,16 +62,24 @@
             { t: R`Der Graph ist streng monoton fallend.`, fb: R`Diese Aussage stimmt: $f'(x)=-6e^{-2x}\lt 0$.` },
             { t: R`Der Graph hat genau eine Nullstelle.`, ok: true, fb: R`Richtig erkannt, diese Aussage ist falsch: Wegen $3e^{-2x}>0$ ist $f(x)>1$ für alle $x$. Es gibt also keine Nullstelle.` }
           ] },
-        { type: 'task', kind: 'term', id: 'x1-pa', title: 'Parameter bestimmen I',
-          prompt: R`Der Graph von $f(x)=c\cdot e^{ax}$ verläuft durch $P(0/-4)$ und hat dort die Steigung $-1$. Bestimme den Funktionsterm.`,
-          label: R`f(x) =`, answer: '-4e^(0.25x)',
-          hints: [R`Aus $f(0)=-4$ folgt $c=-4$, denn $e^0=1$.`, R`$f'(x)=a\cdot c\cdot e^{ax}$, also $f'(0)=a\cdot c=-1$.`],
-          wrongs: [{ a: '-4e^(-0.25x)', fb: R`Prüfe das Vorzeichen von $a$: $a\cdot(-4)=-1$ ergibt $a=\frac{1}{4}$.` }, { a: '-4e^(4x)', fb: R`Aus $a\cdot c=-1$ und $c=-4$ folgt $a=\frac{-1}{-4}=\frac{1}{4}$.` }] },
-        { type: 'task', kind: 'num', id: 'x1-pb', title: 'Parameter bestimmen II',
-          prompt: R`Der Graph von $f(x)=c\cdot e^{ax}$ verläuft durch $Q(3/7)$ und hat dort die Steigung $3{,}5$. Bestimme zuerst $a$, dann $c$. Gib $c$ auf zwei Nachkommastellen an.`,
-          label: R`c \approx`, answer: 1.5619, tol: 0.006,
-          hints: [R`Es gilt $f'(x)=a\cdot f(x)$. Damit folgt $3{,}5=a\cdot 7$, also $a=0{,}5$.`, R`Setze $a$ in $f(3)=c\cdot e^{3a}=7$ ein: $c=\frac{7}{e^{1{,}5}}$.`] },
-        { type: 'task', kind: 'heft', id: 'x1-heft', title: 'Heft-Checkpoint: allgemein begründen',
+        { type: 'task', kind: 'heftcheck', id: 'x1-param', title: 'Heftaufgabe: Parameter bestimmen',
+          prompt: R`
+            <p><strong>a)</strong> Der Graph von $f(x)=c\cdot e^{ax}$ verläuft durch $P(0/-4)$ und hat dort die Steigung $-1$. Bestimme den Funktionsterm von $f$.</p>
+            <p><strong>b)</strong> Der Graph von $g(x)=c\cdot e^{ax}$ verläuft durch $Q(3/7)$ und hat dort die Steigung $3{,}5$. Bestimme $a$ und $c$. Gib $c$ exakt und gerundet an.</p>
+            <p><strong>c)</strong> Begründe ohne weitere Rechnung mithilfe der Vorzeichen von $a$ und $c$, ob die Graphen von $f$ und $g$ steigen oder fallen und wie sie gekrümmt sind.</p>`,
+          checks: [
+            { label: R`a)\; f(x) =`, term: true, answer: '-4e^(0.25x)' },
+            { label: R`b)\; a =`, answer: 0.5, tol: 0.001 },
+            { label: R`b)\; c \approx`, answer: 1.5619, tol: 0.006 }
+          ],
+          solution: R`
+            <p><strong>a)</strong> $f(0)=c\cdot e^0=c=-4$. &nbsp; $f'(x)=a\cdot c\cdot e^{ax}$, also $f'(0)=a\cdot c=-1$, d. h. $a\cdot(-4)=-1 \Rightarrow a=\frac{1}{4}$.<br>
+            $f(x)=-4e^{\frac{1}{4}x}$</p>
+            <p><strong>b)</strong> Es gilt $g'(x)=a\cdot c\cdot e^{ax}=a\cdot g(x)$. Mit $g(3)=7$ und $g'(3)=3{,}5$: $3{,}5=a\cdot 7 \Rightarrow a=0{,}5$.<br>
+            $g(3)=c\cdot e^{1{,}5}=7 \Rightarrow c=\frac{7}{e^{1{,}5}}\approx 1{,}56$</p>
+            <p><strong>c)</strong> $f$: $a>0$, $c\lt 0$, also $f'(x)=a\,c\,e^{ax}\lt 0$ (fallend) und $f''(x)=a^2c\,e^{ax}\lt 0$ (rechtsgekrümmt).<br>
+            $g$: $a>0$, $c>0$, also $g'(x)>0$ (steigend) und $g''(x)>0$ (linksgekrümmt).</p>` },
+        { type: 'task', kind: 'heft', id: 'x1-heft', title: 'Heftaufgabe: allgemein begründen',
           prompt: R`Gegeben ist $f(x)=e^{ax+b}$ mit $a\neq 0$. Zeige allgemein, dass der Graph von $f$
             <br>a) keine Schnittpunkte mit der $x$-Achse hat,
             <br>b) keine Extrempunkte und keine Wendepunkte hat.`,
@@ -85,7 +93,7 @@
 
     /* ---------------------------------------------------------------- 2 */
     {
-      id: 'x2', nr: 2, title: 'Tangenten-Werkstatt', icon: '📐', letter: 'U', minutes: 35,
+      id: 'x2', nr: 2, title: 'Tangenten-Werkstatt', icon: '📐', letter: 'U', minutes: 40,
       topic: 'Tangenten und Normalen, auch mit Ketten- und Produktregel',
       blocks: [
         { type: 'story', html: R`In der Tangenten-Werkstatt werden Laserstrahlen exakt an Kurven ausgerichtet. Mal berühren sie eine Kurve (Tangente), mal stehen sie senkrecht darauf (Normale).` },
@@ -94,18 +102,26 @@
           $$t(x)=f'(x_0)\cdot(x-x_0)+f(x_0)$$
           <p>Die Normale steht senkrecht auf der Tangente. Ihre Steigung ist $m_n=-\frac{1}{f'(x_0)}$ (für $f'(x_0)\neq 0$):</p>
           $$n(x)=-\frac{1}{f'(x_0)}\cdot(x-x_0)+f(x_0)$$` },
-        { type: 'task', kind: 'term', id: 'x2-t1', title: 'Tangente', prompt: R`Bestimme die Gleichung der Tangente an den Graphen von $f(x)=e^x$ an der Stelle $x_0=1$.`,
-          label: R`t(x) =`, answer: 'e x',
-          hints: [R`$f(1)=e$ und $f'(1)=e$.`, R`$t(x)=e\cdot(x-1)+e$. Vereinfache.`],
-          wrongs: [{ a: 'e(x-1)', fb: R`Es fehlt noch $+f(x_0)=+e$.` }] },
-        { type: 'task', kind: 'term', id: 'x2-n1', title: 'Normale', prompt: R`Bestimme die Gleichung der Normalen an den Graphen von $f(x)=e^x$ an der Stelle $x_0=1$.`,
-          label: R`n(x) =`, answer: '-(1/e)(x-1)+e',
-          hints: [R`Die Normalensteigung ist $-\frac{1}{f'(1)}=-\frac{1}{e}$.`],
-          wrongs: [{ a: '-e(x-1)+e', fb: R`Die Normalensteigung ist nicht $-f'(x_0)$, sondern $-\frac{1}{f'(x_0)}$.` }, { a: '(1/e)(x-1)+e', fb: R`Das Vorzeichen fehlt: $m_n=-\frac{1}{f'(x_0)}$.` }] },
-        { type: 'task', kind: 'num', id: 'x2-n0', title: 'Wo trifft die Normale die x-Achse?',
-          prompt: R`Berechne die Nullstelle der Normalen aus der vorigen Aufgabe auf zwei Nachkommastellen.`,
-          label: R`x \approx`, answer: 8.389, tol: 0.006,
-          hints: [R`$-\frac{1}{e}(x-1)+e=0 \;\Leftrightarrow\; x-1=e^2$.`] },
+        { type: 'task', kind: 'heftcheck', id: 'x2-tn', title: 'Heftaufgabe: Tangente, Normale, Dreieck',
+          prompt: R`
+            <p>Gegeben ist $f(x)=e^x$.</p>
+            <p><strong>a)</strong> Bestimme die Gleichung der Tangente $t$ an den Graphen von $f$ an der Stelle $x_0=1$.</p>
+            <p><strong>b)</strong> Bestimme die Gleichung der Normalen $n$ an derselben Stelle.</p>
+            <p><strong>c)</strong> Berechne die Schnittpunkte von $t$ und $n$ mit der $x$-Achse.</p>
+            <p><strong>d)</strong> Tangente, Normale und $x$-Achse begrenzen ein Dreieck. Berechne seinen Flächeninhalt.</p>`,
+          checks: [
+            { label: R`a)\; t(x) =`, term: true, answer: 'e x' },
+            { label: R`b)\; n(x) =`, term: true, answer: '-(1/e)(x-1)+e' },
+            { label: R`c)\; \text{Nullstelle von } n \approx`, answer: 8.389, tol: 0.006 },
+            { label: R`d)\; A \approx`, answer: 11.4019, tol: 0.01 }
+          ],
+          solution: R`
+            <p><strong>a)</strong> $f(1)=e$, $f'(1)=e$: &nbsp; $t(x)=e\,(x-1)+e=e\,x$</p>
+            <p><strong>b)</strong> $m_n=-\frac{1}{e}$: &nbsp; $n(x)=-\frac{1}{e}(x-1)+e$</p>
+            <p><strong>c)</strong> $t(x)=0 \Leftrightarrow x=0$, also $N_t(0/0)$.<br>
+            $n(x)=0 \Leftrightarrow \frac{1}{e}(x-1)=e \Leftrightarrow x=1+e^2\approx 8{,}39$, also $N_n(1+e^2/0)$.</p>
+            <p><strong>d)</strong> Grundseite auf der $x$-Achse: $g=1+e^2$. Höhe = $y$-Koordinate des Berührpunkts $B(1/e)$: $h=e$.<br>
+            $A=\frac{1}{2}\cdot(1+e^2)\cdot e\approx 11{,}40$ FE</p>` },
         { type: 'ggb', id: 'ggb-tangente', title: 'Tangenten-Labor',
           html: R`<p>Verschiebe den Berührpunkt mit $s$. Das Applet zeigt die Tangente und ihren Schnittpunkt $N$ mit der $x$-Achse. Welche Größe bleibt immer gleich?</p>`,
           ggb: {
@@ -118,34 +134,37 @@
             colors: { f: [21, 101, 192], t: [230, 81, 0], P: [21, 101, 192], N: [198, 40, 40] },
             fixed: ['f', 't', 'N', 'Abstand']
           } },
-        { type: 'task', kind: 'mc', id: 'x2-ursprung', title: 'Tangente durch den Ursprung',
-          prompt: R`An welcher Stelle $x_0$ muss man die Tangente an $f(x)=e^x$ anlegen, damit sie durch den Ursprung $O(0/0)$ verläuft?`,
-          options: [
-            { t: R`$x_0=1$`, ok: true, fb: R`Richtig: Die Tangente $t(x)=e^{x_0}(x-x_0)+e^{x_0}$ geht genau dann durch $O$, wenn $t(0)=e^{x_0}(1-x_0)=0$ ist, also für $x_0=1$.` },
-            { t: R`$x_0=0$`, fb: R`Die Tangente in $x_0=0$ ist $t(x)=x+1$. Sie schneidet die $y$-Achse bei 1.` },
-            { t: R`$x_0=-1$`, fb: R`Setze $x=0$ in die allgemeine Tangentengleichung ein: $t(0)=e^{x_0}(1-x_0)$.` },
-            { t: R`Es gibt keine solche Tangente.`, fb: R`Doch: Im Applet siehst du, dass die Tangente bei $s=1$ durch den Ursprung läuft.` }
-          ] },
-        { type: 'task', kind: 'term', id: 'x2-kette', title: 'Mit Kettenregel', prompt: R`Bestimme die Tangente an $f(x)=2e^{8x+3}$ an der Stelle $x_0=-\frac{1}{2}$.`,
-          label: R`t(x) =`, answer: '(16x+10)/e',
-          hints: [R`$f(-\frac{1}{2})=2e^{-1}$ und $f'(x)=16e^{8x+3}$, also $f'(-\frac{1}{2})=16e^{-1}$.`, R`$t(x)=\frac{16}{e}\left(x+\frac{1}{2}\right)+\frac{2}{e}$. Vereinfache.`] },
-        { type: 'task', kind: 'term', id: 'x2-prod', title: 'Mit Produktregel', prompt: R`Bestimme die Tangente an $f(x)=x\cdot e^{-x}$ an der Stelle $x_0=2$.`,
-          label: R`t(x) =`, answer: '(4-x)e^(-2)',
-          hints: [R`$f'(x)=(1-x)e^{-x}$, also $f'(2)=-e^{-2}$ und $f(2)=2e^{-2}$.`, R`$t(x)=-e^{-2}(x-2)+2e^{-2}$. Klammere $e^{-2}$ aus.`] },
-        { type: 'task', kind: 'heft', id: 'x2-heft', title: 'Heft-Checkpoint: Beweis',
+        { type: 'task', kind: 'heft', id: 'x2-heft', title: 'Heftaufgabe: Beweis',
           prompt: R`Im Applet hast du beobachtet: Der Abstand zwischen Berührstelle und Schnittpunkt der Tangente mit der $x$-Achse ist immer 1.
-            <br>Beweise allgemein: Die Tangente an $f(x)=e^x$ an der Stelle $x_0$ schneidet die $x$-Achse bei $x=x_0-1$.`,
+            <br><strong>a)</strong> Beweise allgemein: Die Tangente an $f(x)=e^x$ an der Stelle $x_0$ schneidet die $x$-Achse bei $x=x_0-1$.
+            <br><strong>b)</strong> Folgere daraus, an welcher Stelle $x_0$ die Tangente durch den Ursprung verläuft.`,
           solution: R`
-            <p>Tangente: $t(x)=e^{x_0}(x-x_0)+e^{x_0}=e^{x_0}(x-x_0+1)$.</p>
-            <p>$t(x)=0 \;\Leftrightarrow\; e^{x_0}(x-x_0+1)=0 \;\Leftrightarrow\; x-x_0+1=0$ (Satz vom Nullprodukt, $e^{x_0}\neq 0$) $\;\Leftrightarrow\; x=x_0-1$.</p>
-            <p>Der Abstand zur Berührstelle ist also immer genau 1.</p>` }
+            <p><strong>a)</strong> Tangente: $t(x)=e^{x_0}(x-x_0)+e^{x_0}=e^{x_0}(x-x_0+1)$.<br>
+            $t(x)=0 \;\Leftrightarrow\; e^{x_0}(x-x_0+1)=0 \;\Leftrightarrow\; x-x_0+1=0$ (Satz vom Nullprodukt, $e^{x_0}\neq 0$) $\;\Leftrightarrow\; x=x_0-1$.</p>
+            <p><strong>b)</strong> Die Tangente geht durch den Ursprung, wenn ihre Nullstelle bei $x=0$ liegt: $x_0-1=0 \Leftrightarrow x_0=1$. Das passt zu $t(x)=e\,x$ aus der vorigen Aufgabe.</p>` },
+        { type: 'task', kind: 'heftcheck', id: 'x2-regeln', title: 'Heftaufgabe: Tangenten mit Ketten- und Produktregel',
+          prompt: R`
+            <p><strong>a)</strong> Bestimme die Tangente an den Graphen von $f(x)=2e^{8x+3}$ an der Stelle $x_0=-\frac{1}{2}$.</p>
+            <p><strong>b)</strong> Bestimme die Tangente an den Graphen von $g(x)=x\cdot e^{-x}$ an der Stelle $x_0=2$.</p>
+            <p><strong>c)</strong> Berechne, wo die Tangente aus b) die $x$-Achse schneidet.</p>`,
+          checks: [
+            { label: R`a)\; t_f(x) =`, term: true, answer: '(16x+10)/e' },
+            { label: R`b)\; t_g(x) =`, term: true, answer: '(4-x)e^(-2)' },
+            { label: R`c)\; x =`, answer: 4, tol: 0.001 }
+          ],
+          solution: R`
+            <p><strong>a)</strong> $f'(x)=16e^{8x+3}$ (Kettenregel). $f(-\frac{1}{2})=2e^{-1}$, $f'(-\frac{1}{2})=16e^{-1}$.<br>
+            $t_f(x)=\frac{16}{e}\left(x+\frac{1}{2}\right)+\frac{2}{e}=\frac{16x+10}{e}$</p>
+            <p><strong>b)</strong> Produktregel: $g'(x)=1\cdot e^{-x}+x\cdot(-e^{-x})=(1-x)\,e^{-x}$.<br>
+            $g(2)=2e^{-2}$, $g'(2)=-e^{-2}$: &nbsp; $t_g(x)=-e^{-2}(x-2)+2e^{-2}=(4-x)\,e^{-2}$</p>
+            <p><strong>c)</strong> $(4-x)\,e^{-2}=0 \Leftrightarrow x=4$, da $e^{-2}\neq 0$.</p>` }
       ],
       outro: R`Alle Laser perfekt ausgerichtet! Im Übersetzungsbüro geht es um Rekonstruktion.`
     },
 
     /* ---------------------------------------------------------------- 3 */
     {
-      id: 'x3', nr: 3, title: 'Übersetzungsbüro', icon: '🗂️', letter: 'L', minutes: 25,
+      id: 'x3', nr: 3, title: 'Übersetzungsbüro', icon: '🗂️', letter: 'L', minutes: 35,
       topic: 'Rekonstruktion: Sachtexte in Bedingungen übersetzen',
       blocks: [
         { type: 'story', html: R`Die Ingenieure beschreiben ihre Kurven in Worten. Damit man daraus Funktionen bestimmen kann, muss jemand die Sätze in mathematische Bedingungen <strong>übersetzen</strong>. Das ist der wichtigste Schritt jeder Rekonstruktionsaufgabe.` },
@@ -185,17 +204,42 @@
             { t: R`Die Straße hat bei $x=2$ eine Lücke.`, fb: R`Wegen $f(2)=g(2)$ treffen sich die beiden Teile.` },
             { t: R`Der Übergang ist knickfrei.`, fb: R`Für knickfrei müssten auch die Steigungen übereinstimmen.` }
           ] },
-        { type: 'task', kind: 'heft', id: 'x3-heft', title: 'Heft-Checkpoint: Steckbrief',
-          prompt: R`Der Graph einer ganzrationalen Funktion 3. Grades hat im Ursprung einen Wendepunkt und im Punkt $H(2/4)$ einen Hochpunkt.
-            <br>a) Stelle die Bedingungen auf. &nbsp; b) Bestimme den Funktionsterm.`,
+        { type: 'task', kind: 'heftcheck', id: 'x3-steck', title: 'Heftaufgabe: Steckbrief',
+          prompt: R`
+            <p>Der Graph einer ganzrationalen Funktion 3. Grades hat im Ursprung einen Wendepunkt und im Punkt $H(2/4)$ einen Hochpunkt.</p>
+            <p><strong>a)</strong> Stelle den Ansatz und die Bedingungen auf.</p>
+            <p><strong>b)</strong> Bestimme den Funktionsterm.</p>
+            <p><strong>c)</strong> Gib ohne weitere Rechnung einen Tiefpunkt des Graphen an und begründe.</p>`,
+          checks: [
+            { label: R`b)\; f(x) =`, term: true, answer: '-1/4x^3+3x' },
+            { label: R`c)\; x_T =`, answer: -2, tol: 0.001 },
+            { label: R`c)\; y_T =`, answer: -4, tol: 0.001 }
+          ],
           solution: R`
-            <p>Ansatz: $f(x)=ax^3+bx^2+cx+d$, &nbsp; $f'(x)=3ax^2+2bx+c$, &nbsp; $f''(x)=6ax+2b$</p>
-            <p>a) $f(0)=0$, &nbsp; $f''(0)=0$, &nbsp; $f(2)=4$, &nbsp; $f'(2)=0$</p>
-            <p>b) $f(0)=0 \Rightarrow d=0$; &nbsp; $f''(0)=0 \Rightarrow b=0$<br>
+            <p><strong>a)</strong> $f(x)=ax^3+bx^2+cx+d$, &nbsp; $f'(x)=3ax^2+2bx+c$, &nbsp; $f''(x)=6ax+2b$<br>
+            $f(0)=0$, &nbsp; $f''(0)=0$, &nbsp; $f(2)=4$, &nbsp; $f'(2)=0$</p>
+            <p><strong>b)</strong> $f(0)=0 \Rightarrow d=0$; &nbsp; $f''(0)=0 \Rightarrow b=0$<br>
             $f(2)=4$: &nbsp; $8a+2c=4$ &nbsp; (I)<br>
             $f'(2)=0$: &nbsp; $12a+c=0 \Rightarrow c=-12a$ &nbsp; (II)<br>
-            (II) in (I): $8a-24a=4 \Rightarrow a=-\frac{1}{4}$, also $c=3$.</p>
-            <p>$f(x)=-\frac{1}{4}x^3+3x$</p>` }
+            (II) in (I): $8a-24a=4 \Rightarrow a=-\frac{1}{4}$, also $c=3$.<br>
+            $f(x)=-\frac{1}{4}x^3+3x$</p>
+            <p><strong>c)</strong> $f$ enthält nur ungerade Potenzen, der Graph ist also punktsymmetrisch zum Ursprung. Zum Hochpunkt $H(2/4)$ gehört daher der Tiefpunkt $T(-2/-4)$.</p>` },
+        { type: 'task', kind: 'heftcheck', id: 'x3-e', title: 'Heftaufgabe: Rekonstruktion mit e',
+          prompt: R`
+            <p>Der Graph der Funktion $f(x)=a\cdot e^{-x}+b$ schneidet die $y$-Achse im Punkt $P(0/5)$ und hat dort die Steigung $-3$.</p>
+            <p><strong>a)</strong> Stelle die Bedingungen auf und bestimme $a$ und $b$.</p>
+            <p><strong>b)</strong> Gib die Gleichung der waagerechten Asymptote an und begründe.</p>
+            <p><strong>c)</strong> Begründe, dass der Graph von $f$ keine Nullstelle hat.</p>`,
+          checks: [
+            { label: R`a)\; f(x) =`, term: true, answer: '3e^(-x)+2' },
+            { label: R`b)\; \text{Asymptote: } y =`, answer: 2, tol: 0.001 }
+          ],
+          solution: R`
+            <p><strong>a)</strong> $f'(x)=-a\cdot e^{-x}$ (Kettenregel).<br>
+            $f(0)=5$: &nbsp; $a+b=5$; &nbsp; $f'(0)=-3$: &nbsp; $-a=-3 \Rightarrow a=3$, also $b=2$.<br>
+            $f(x)=3e^{-x}+2$</p>
+            <p><strong>b)</strong> Für $x\to+\infty$ gilt $e^{-x}\to 0$, also $f(x)\to 2$. Asymptote: $y=2$.</p>
+            <p><strong>c)</strong> $3e^{-x}>0$ für alle $x$, also $f(x)>2>0$. Der Graph hat keine Nullstelle.</p>` }
       ],
       outro: R`Übersetzung perfekt! Jetzt kombinieren wir Rekonstruktion und e-Funktion im Rekonstruktionslabor.`
     },
@@ -205,25 +249,26 @@
       id: 'x4', nr: 4, title: 'Rekonstruktionslabor', icon: '🛣️', letter: 'E', minutes: 35,
       topic: 'Rekonstruktion im Sachkontext mit der e-Funktion',
       blocks: [
-        { type: 'story', html: R`Die Zufahrtsstraße zum Labor verläuft entlang des Graphen von $f(x)=e^x$ (für $x\le 1$, 1 LE = 100 m). Sie endet bisher im Punkt $P(1/e)$. Ein neuer Abschnitt soll durch eine ganzrationale Funktion 2. Grades $g$ modelliert werden. Er soll <strong>knickfrei</strong> anschließen und bei $x=4$ seinen nördlichsten Punkt haben.` },
-        { type: 'task', kind: 'select', id: 'x4-bed', title: 'Bedingungen aufstellen',
-          html: R`<p>Ansatz: $g(x)=ax^2+bx+c$ mit $g'(x)=2ax+b$.</p>
-            <ul class="profil">
-              <li>Sprungfrei bei $x=1$: [[0]]</li>
-              <li>Knickfrei bei $x=1$: [[1]]</li>
-              <li>Nördlichster Punkt bei $x=4$: [[2]]</li>
-            </ul>`,
-          gaps: [
-            { opts: ['g(1) = e', 'g(1) = 1', 'g(e) = 1'], ok: 0 },
-            { opts: ['g′(1) = 1', 'g′(1) = e', 'g′(1) = 0'], ok: 1 },
-            { opts: ['g(4) = 0', 'g′(4) = 0', 'g″(4) = 0'], ok: 1 }
+        { type: 'story', html: R`Die Zufahrtsstraße zum Labor und die Rutsche auf dem Spielplatz des Forschungszentrums müssen neu geplant werden. Dafür brauchen die Ingenieure deine Rekonstruktionskünste.` },
+        { type: 'task', kind: 'heftcheck', id: 'x4-strasse', title: 'Heftaufgabe: Die neue Zufahrtsstraße',
+          prompt: R`
+            <p>Die Zufahrtsstraße verläuft entlang des Graphen von $f(x)=e^x$ für $x\le 1$ (1 LE = 100 m). Sie endet bisher im Punkt $P(1/e)$. Ein neuer Abschnitt soll durch eine ganzrationale Funktion 2. Grades $g$ modelliert werden. Er soll <strong>knickfrei</strong> anschließen und bei $x=4$ seinen nördlichsten Punkt haben.</p>
+            <p><strong>a)</strong> Stelle die Bedingungen für $g$ auf und begründe sie.</p>
+            <p><strong>b)</strong> Bestimme den Funktionsterm von $g$.</p>
+            <p><strong>c)</strong> Berechne, wie weit der nördlichste Punkt der Straße von der $x$-Achse entfernt ist (in m).</p>`,
+          checks: [
+            { label: R`b)\; g(x) =`, term: true, answer: '-e/6x^2+4e/3x-e/6' },
+            { label: R`c)\; g(4) \approx`, answer: 6.7957, tol: 0.006 }
           ],
-          hints: [R`Für knickfrei braucht man die Steigung von $f$ bei $x=1$: $f'(1)=e^1=e$.`] },
-        { type: 'task', kind: 'term', id: 'x4-g', title: 'Funktionsterm bestimmen',
-          prompt: R`Löse das Gleichungssystem und gib $g(x)$ an.
-            <br>(I) $a+b+c=e$ &nbsp; (II) $2a+b=e$ &nbsp; (III) $8a+b=0$`,
-          label: R`g(x) =`, answer: '-e/6x^2+4e/3x-e/6',
-          hints: [R`(III) − (II): $6a=-e$, also $a=-\frac{e}{6}$.`, R`Aus (III): $b=-8a=\frac{4e}{3}$. Aus (I): $c=e-a-b=-\frac{e}{6}$.`, R`Eingabe z. B. als <code>-e/6x^2 + 4e/3x - e/6</code>.`] },
+          hints: [R`Eingabetipp für $g$: <code>-e/6x^2 + 4e/3x - e/6</code>. Die Vorschau zeigt dir den Term mit Brüchen.`],
+          solution: R`
+            <p><strong>a)</strong> Ansatz: $g(x)=ax^2+bx+c$, $g'(x)=2ax+b$; außerdem $f(1)=e$ und $f'(1)=e$.<br>
+            sprungfrei: $g(1)=f(1)=e$; &nbsp; knickfrei: $g'(1)=f'(1)=e$; &nbsp; nördlichster Punkt (Hochpunkt): $g'(4)=0$</p>
+            <p><strong>b)</strong> (I) $a+b+c=e$, &nbsp; (II) $2a+b=e$, &nbsp; (III) $8a+b=0$<br>
+            (III) − (II): $6a=-e \Rightarrow a=-\frac{e}{6}$; &nbsp; $b=-8a=\frac{4e}{3}$; &nbsp; $c=e-a-b=e+\frac{e}{6}-\frac{8e}{6}=-\frac{e}{6}$<br>
+            $g(x)=-\frac{e}{6}x^2+\frac{4e}{3}x-\frac{e}{6}$</p>
+            <p><strong>c)</strong> $g(4)=-\frac{16e}{6}+\frac{16e}{3}-\frac{e}{6}=\frac{15e}{6}=2{,}5e\approx 6{,}80$<br>
+            Der nördlichste Punkt liegt etwa 680 m nördlich der $x$-Achse.</p>` },
         { type: 'ggb', id: 'ggb-strasse', title: 'Straßenplan',
           html: R`<p>Kontrolle: Der blaue Teil ist die alte Straße ($f$), der grüne der neue Abschnitt ($g$). Zoome an den Übergang bei $P(1/e)$ heran. Ist er wirklich knickfrei?</p>`,
           ggb: {
@@ -236,28 +281,24 @@
             colors: { f: [21, 101, 192], g: [46, 125, 50], P: [0, 0, 0], H: [198, 40, 40] },
             fixed: ['f', 'g', 'P', 'H']
           } },
-        { type: 'task', kind: 'num', id: 'x4-nord', title: 'Nördlichster Punkt',
-          prompt: R`Wie weit (in LE) liegt der nördlichste Punkt der Straße nördlich der $x$-Achse? Berechne $g(4)$ auf zwei Nachkommastellen.`,
-          label: R`g(4) \approx`, answer: 6.7957, tol: 0.006 },
-        { type: 'task', kind: 'term', id: 'x4-rutsche', title: 'Rekonstruktion mit e: Rutsche',
-          prompt: R`Auf dem Spielplatz des Forschungszentrums wird das Profil einer Rutsche durch $f(x)=c\cdot e^{ax}$ beschrieben ($x$ und $f(x)$ in Metern). Die Rutsche beginnt im Punkt $P(0/4)$ und hat dort die Steigung $-2$. Bestimme $f(x)$.`,
-          label: R`f(x) =`, answer: '4e^(-0.5x)',
-          hints: [R`Übersetze: $f(0)=4$ und $f'(0)=-2$.`, R`$f'(x)=a\cdot c\cdot e^{ax}$, also $f'(0)=a\cdot 4=-2$.`],
-          wrongs: [{ a: '4e^(0.5x)', fb: R`Die Rutsche fällt, also ist $f'(0)=-2$ und $a$ negativ.` }, { a: '4e^(-2x)', fb: R`Aus $f'(0)=a\cdot c$ folgt $a=\frac{-2}{4}$.` }] },
-        { type: 'task', kind: 'num', id: 'x4-rutsche3', title: 'Höhe nach 3 Metern',
-          prompt: R`Wie hoch ist die Rutsche 3 Meter (waagerecht gemessen) nach dem Startpunkt? (GeoGebra erlaubt, zwei Nachkommastellen)`,
-          label: R`f(3) \approx`, answer: 0.8925, tol: 0.006 },
-        { type: 'task', kind: 'heft', id: 'x4-heft', title: 'Heft-Checkpoint: Klausuraufgabe',
-          prompt: R`Schreibe die Lösung der Straßen-Aufgabe vollständig ins Heft: Ansatz, Bedingungen mit Begründung, Gleichungssystem, Lösungsweg, Ergebnis und Antwortsatz.`,
+        { type: 'task', kind: 'heftcheck', id: 'x4-rutsche', title: 'Heftaufgabe: Die Rutsche',
+          prompt: R`
+            <p>Das Profil einer Rutsche wird durch $f(x)=c\cdot e^{ax}$ beschrieben ($x$ und $f(x)$ in Metern). Die Rutsche beginnt im Punkt $P(0/4)$ und hat dort die Steigung $-2$.</p>
+            <p><strong>a)</strong> Bestimme den Funktionsterm von $f$.</p>
+            <p><strong>b)</strong> Berechne die Höhe der Rutsche 3 m (waagerecht gemessen) nach dem Startpunkt.</p>
+            <p><strong>c)</strong> Berechne die Steigung der Rutsche an dieser Stelle und begründe, dass die Rutsche überall flacher wird.</p>`,
+          checks: [
+            { label: R`a)\; f(x) =`, term: true, answer: '4e^(-0.5x)' },
+            { label: R`b)\; f(3) \approx`, answer: 0.8925, tol: 0.006 },
+            { label: R`c)\; f'(3) \approx`, answer: -0.4463, tol: 0.006 }
+          ],
           solution: R`
-            <p><strong>Ansatz:</strong> $g(x)=ax^2+bx+c$, $g'(x)=2ax+b$; $f(1)=e$, $f'(1)=e$</p>
-            <p><strong>Bedingungen:</strong> sprungfrei $g(1)=f(1)=e$; knickfrei $g'(1)=f'(1)=e$; nördlichster Punkt (Hochpunkt) $g'(4)=0$</p>
-            <p><strong>LGS:</strong> (I) $a+b+c=e$, (II) $2a+b=e$, (III) $8a+b=0$<br>
-            (III) − (II): $6a=-e \Rightarrow a=-\frac{e}{6}$; &nbsp; $b=-8a=\frac{4e}{3}$; &nbsp; $c=e-a-b=e+\frac{e}{6}-\frac{8e}{6}=-\frac{e}{6}$</p>
-            <p><strong>Ergebnis:</strong> $g(x)=-\frac{e}{6}x^2+\frac{4e}{3}x-\frac{e}{6}$</p>
-            <p><strong>Antwortsatz:</strong> Der neue Straßenabschnitt wird durch $g$ beschrieben. Sein nördlichster Punkt liegt bei $H(4/2{,}5e)\approx H(4/6{,}80)$, also etwa 680 m nördlich der $x$-Achse.</p>` }
+            <p><strong>a)</strong> $f(0)=c=4$; &nbsp; $f'(x)=a\cdot c\cdot e^{ax}$, $f'(0)=4a=-2 \Rightarrow a=-\frac{1}{2}$. &nbsp; $f(x)=4e^{-\frac{1}{2}x}$</p>
+            <p><strong>b)</strong> $f(3)=4e^{-1{,}5}\approx 0{,}89$. Nach 3 m ist die Rutsche noch etwa 0,89 m hoch.</p>
+            <p><strong>c)</strong> $f'(x)=-2e^{-\frac{1}{2}x}$, $f'(3)=-2e^{-1{,}5}\approx -0{,}45$.<br>
+            $f''(x)=e^{-\frac{1}{2}x}>0$, also ist der Graph linksgekrümmt: Die (negative) Steigung nimmt zu, die Rutsche wird also immer flacher.</p>` }
       ],
-      outro: R`Die neue Straße ist geplant! Nur noch ein Prüfungsraum vor der Simulation: das Analyse-Labor Pro.`
+      outro: R`Straße und Rutsche sind geplant! Nur noch ein Prüfungsraum vor dem Abschlusstraining: das Analyse-Labor Pro.`
     },
 
     /* ---------------------------------------------------------------- 5 */
@@ -267,7 +308,7 @@
       blocks: [
         { type: 'story', html: R`Für einen neuen Wirkstoff wird die Konzentration im Blut durch $f(t)=10t\cdot e^{-0{,}5t}$ beschrieben ($t$ in Stunden nach der Einnahme, $f(t)$ in mg pro Liter). Die Laborleitung will alles über diesen Verlauf wissen.` },
         { type: 'ggb', id: 'ggb-wirkstoff', title: 'Wirkstoff-Monitor',
-          html: R`<p>Blau: $f$, rot: $f'$. Mit dem Regler $s$ verschiebst du den Messpunkt.</p>`,
+          html: R`<p>Blau: $f$, rot: $f'$. Mit dem Regler $s$ verschiebst du den Messpunkt. Nutze das Applet erst <strong>nach</strong> deiner Rechnung zur Kontrolle und für Teil e).</p>`,
           ggb: {
             view: [-1, 14, -3, 9],
             commands: [
@@ -278,36 +319,42 @@
             colors: { f: [21, 101, 192], g: [198, 40, 40], P: [21, 101, 192] },
             fixed: ['f', 'g', 'Konzentration', 'Rate']
           } },
-        { type: 'task', kind: 'term', id: 'x5-abl', title: 'a) Ableitung',
-          prompt: R`Bestimme $f'(t)$ und klammere den e-Term aus.`, label: R`f'(t) =`, answer: '(10-5t)e^(-0.5t)',
-          hints: [R`$u(t)=10t$, $u'(t)=10$, $v(t)=e^{-0{,}5t}$, $v'(t)=-0{,}5e^{-0{,}5t}$.`],
-          wrongs: [{ a: '(10+5t)e^(-0.5t)', fb: R`Achte auf das Vorzeichen der inneren Ableitung $-0{,}5$.` }, { a: '-5e^(-0.5t)', fb: R`Das ist $u'\cdot v'$. Nutze die Produktregel $u'v+uv'$.` }] },
-        { type: 'task', kind: 'num', id: 'x5-tmax', title: 'b) Zeitpunkt der höchsten Konzentration',
-          prompt: R`Nach wie vielen Stunden ist die Konzentration am höchsten?`, label: R`t_{max} =`, answer: 2, tol: 0.01,
-          hints: [R`$f'(t)=0 \Leftrightarrow 10-5t=0$, weil $e^{-0{,}5t}\neq 0$.`] },
-        { type: 'task', kind: 'num', id: 'x5-fmax', title: 'b) Höchste Konzentration',
-          prompt: R`Wie hoch ist die maximale Konzentration (in mg/l, zwei Nachkommastellen)?`, label: R`f(2) \approx`, answer: 7.3576, tol: 0.006 },
-        { type: 'task', kind: 'mc', id: 'x5-wende', title: 'c) Wendestelle deuten',
-          prompt: R`Es gilt $f''(t)=(2{,}5t-10)\,e^{-0{,}5t}$. Die Wendestelle liegt also bei $t=4$. Was bedeutet sie im Sachzusammenhang?`,
+        { type: 'task', kind: 'heftcheck', id: 'x5-analyse', title: 'Heftaufgabe: Der Wirkstoff',
+          prompt: R`
+            <p><strong>a)</strong> Bestimme $f'(t)$ und klammere den e-Term aus.</p>
+            <p><strong>b)</strong> Berechne den Zeitpunkt, zu dem die Konzentration am höchsten ist, und die maximale Konzentration.</p>
+            <p><strong>c)</strong> Berechne die mittlere Änderungsrate der Konzentration in den ersten zwei Stunden.</p>
+            <p><strong>d)</strong> Weise nach, dass $f''(t)=(2{,}5t-10)\,e^{-0{,}5t}$ gilt. Bestimme den Zeitpunkt, zu dem die Konzentration am stärksten abnimmt, und gib die Abnahmerate an.</p>
+            <p><strong>e)</strong> Der Wirkstoff wirkt nur ab einer Konzentration von 2 mg/l. Bestimme mit GeoGebra, ab welchem Zeitpunkt nach dem Maximum die Konzentration unter 2 mg/l fällt.</p>`,
+          checks: [
+            { label: R`a)\; f'(t) =`, term: true, answer: '(10-5t)e^(-0.5t)' },
+            { label: R`b)\; t_{max} =`, answer: 2, tol: 0.01 },
+            { label: R`b)\; f(t_{max}) \approx`, answer: 7.3576, tol: 0.006 },
+            { label: R`c)\; \bar m \approx`, answer: 3.6788, tol: 0.006 },
+            { label: R`d)\; t_W =`, answer: 4, tol: 0.01 },
+            { label: R`d)\; f'(t_W) \approx`, answer: -1.3534, tol: 0.006 },
+            { label: R`e)\; t \approx`, answer: 7.1543, tol: 0.012 }
+          ],
+          hints: [R`Zu e): Gib in GeoGebra <code>f(x)=10x*exp(-0.5x)</code> und <code>y=2</code> ein und bestimme die Schnittpunkte.`],
+          solution: R`
+            <p><strong>a)</strong> $u=10t$, $u'=10$, $v=e^{-0{,}5t}$, $v'=-0{,}5e^{-0{,}5t}$:<br>
+            $f'(t)=10e^{-0{,}5t}+10t\cdot(-0{,}5)e^{-0{,}5t}=(10-5t)\,e^{-0{,}5t}$</p>
+            <p><strong>b)</strong> $f'(t)=0 \Leftrightarrow 10-5t=0$ (da $e^{-0{,}5t}\neq 0$) $\Leftrightarrow t=2$.<br>
+            $f''(2)=(5-10)e^{-1}\lt 0$, also Maximum. $f(2)=20e^{-1}\approx 7{,}36$.<br>
+            Nach 2 Stunden ist die Konzentration mit etwa 7,36 mg/l am höchsten.</p>
+            <p><strong>c)</strong> $\bar m=\frac{f(2)-f(0)}{2-0}=\frac{20e^{-1}}{2}=10e^{-1}\approx 3{,}68$ mg/l pro Stunde.</p>
+            <p><strong>d)</strong> $u=10-5t$, $u'=-5$, $v=e^{-0{,}5t}$, $v'=-0{,}5e^{-0{,}5t}$:<br>
+            $f''(t)=-5e^{-0{,}5t}+(10-5t)(-0{,}5)e^{-0{,}5t}=(2{,}5t-10)\,e^{-0{,}5t}$<br>
+            $f''(t)=0 \Leftrightarrow t=4$; Vorzeichenwechsel von $-$ nach $+$, also ist $f'$ bei $t=4$ minimal.<br>
+            $f'(4)=(10-20)e^{-2}=-10e^{-2}\approx -1{,}35$. Nach 4 Stunden nimmt die Konzentration am stärksten ab, um etwa 1,35 mg/l pro Stunde.</p>
+            <p><strong>e)</strong> GeoGebra: Schnittstellen von $f$ und $y=2$ bei $t\approx 0{,}22$ und $t\approx 7{,}15$. Nach etwa 7,15 Stunden fällt die Konzentration unter 2 mg/l.</p>` },
+        { type: 'task', kind: 'mc', id: 'x5-wende', title: 'Deuten',
+          prompt: R`Welche Aussage beschreibt die Bedeutung der Wendestelle $t=4$ im Sachzusammenhang richtig?`,
           options: [
             { t: R`Nach 4 Stunden nimmt die Konzentration am stärksten ab.`, ok: true, fb: R`Richtig: An der Wendestelle ist $f'$ extremal. Hier ist $f'(4)\lt 0$, also ist es die stärkste Abnahme.` },
             { t: R`Nach 4 Stunden ist der Wirkstoff vollständig abgebaut.`, fb: R`$f(4)=40e^{-2}\approx 5{,}41$, das ist nicht 0.` },
             { t: R`Nach 4 Stunden ist die Konzentration am höchsten.`, fb: R`Das Maximum liegt bei $t=2$. Die Wendestelle beschreibt die Änderungsrate.` }
-          ] },
-        { type: 'task', kind: 'num', id: 'x5-rate', title: 'c) Stärkste Abnahme',
-          prompt: R`Wie stark nimmt die Konzentration nach 4 Stunden ab? Gib $f'(4)$ in mg/l pro Stunde an (zwei Nachkommastellen).`, label: R`f'(4) \approx`, answer: -1.3534, tol: 0.006 },
-        { type: 'task', kind: 'num', id: 'x5-mittel', title: 'd) Mittlere Änderungsrate',
-          prompt: R`Berechne die mittlere Änderungsrate der Konzentration in den ersten zwei Stunden, also $\frac{f(2)-f(0)}{2-0}$ (zwei Nachkommastellen).`, label: R`\approx`, answer: 3.6788, tol: 0.006 },
-        { type: 'task', kind: 'num', id: 'x5-unter2', title: 'e) Mit GeoGebra',
-          prompt: R`Der Wirkstoff wirkt nur bei einer Konzentration von mindestens 2 mg/l. Bestimme mit GeoGebra, ab welchem Zeitpunkt (nach dem Maximum) die Konzentration unter 2 mg/l fällt (zwei Nachkommastellen).`,
-          label: R`t \approx`, answer: 7.1543, tol: 0.012,
-          hints: [R`Gib in GeoGebra ein: <code>f(x)=10x*exp(-0.5x)</code> und <code>y=2</code>, dann <code>Schneide(f, y=2)</code>.`] },
-        { type: 'task', kind: 'heft', id: 'x5-heft', title: 'Heft-Checkpoint: Nachweis',
-          prompt: R`Weise rechnerisch nach, dass $f''(t)=(2{,}5t-10)\,e^{-0{,}5t}$ gilt und dass bei $t=4$ tatsächlich eine Wendestelle vorliegt.`,
-          solution: R`
-            <p>$f'(t)=(10-5t)\,e^{-0{,}5t}$. Produktregel mit $u=10-5t$, $u'=-5$, $v=e^{-0{,}5t}$, $v'=-0{,}5e^{-0{,}5t}$:</p>
-            <p>$f''(t)=-5e^{-0{,}5t}+(10-5t)(-0{,}5)e^{-0{,}5t}=(-5-5+2{,}5t)\,e^{-0{,}5t}=(2{,}5t-10)\,e^{-0{,}5t}$</p>
-            <p>$f''(t)=0 \Leftrightarrow 2{,}5t=10 \Leftrightarrow t=4$. Vorzeichenwechsel: Für $t\lt 4$ ist $f''(t)\lt 0$, für $t>4$ ist $f''(t)>0$. Also liegt bei $t=4$ eine Wendestelle vor.</p>` }
+          ] }
       ],
       outro: R`Analyse komplett! Du hast alle fünf Buchstaben. Jetzt fehlt nur noch das Abschlusstraining.`
     },
@@ -317,26 +364,39 @@
       id: 'x6', nr: 6, title: 'Abschlusstraining', icon: '📝', letter: null, minutes: 40, final: true,
       topic: 'Gemischte Übung: Aufgaben ohne Hilfsmittel und mit GeoGebra',
       blocks: [
-        { type: 'story', html: R`Letzte Station: das Abschlusstraining mit gemischten Aufgaben. Teil A löst du ohne Hilfsmittel, Teil B mit GeoGebra. Bearbeite beide Teile <strong>vollständig im Heft</strong> und bewerte dich danach selbst mit dem Erwartungshorizont. Nimm dir etwa 15 Minuten für Teil A und 20 Minuten für Teil B.` },
-        { type: 'task', kind: 'heft', id: 'x6-a', title: '🚫🧮 Teil A – ohne Hilfsmittel (12 Punkte)',
+        { type: 'story', html: R`Letzte Station: das Abschlusstraining mit gemischten Aufgaben. Teil A löst du ohne Hilfsmittel, Teil B mit GeoGebra. Bearbeite beide Teile <strong>vollständig im Heft</strong>, kontrolliere deine Endergebnisse und bewerte dich danach selbst mit der Musterlösung. Nimm dir etwa 15 Minuten für Teil A und 20 Minuten für Teil B.` },
+        { type: 'task', kind: 'heftcheck', id: 'x6-a', title: '🚫🧮 Teil A – ohne Hilfsmittel (12 Punkte)',
           prompt: R`
             <p><strong>A1</strong> (4 P.) Bestimme die erste Ableitung von &nbsp; a) $f(x)=(2x-1)\,e^{-x}$ &nbsp;&nbsp; b) $g(x)=4e^{3x-6}+x^2$.</p>
             <p><strong>A2</strong> (4 P.) Begründe ohne Rechnung, dass der Graph von $h(x)=-2e^{0{,}5x}+3$ genau eine Nullstelle hat.</p>
-            <p><strong>A3</strong> (4 P.) Zeige, dass der Graph von $k(x)=x\cdot e^x$ an der Stelle $x=-1$ einen Tiefpunkt hat.</p>`,
+            <p><strong>A3</strong> (4 P.) Zeige, dass der Graph von $k(x)=x\cdot e^x$ an der Stelle $x=-1$ einen Tiefpunkt hat, und gib seine $y$-Koordinate exakt an.</p>`,
+          checks: [
+            { label: R`A1\,a)\; f'(x) =`, term: true, answer: '(3-2x)e^(-x)' },
+            { label: R`A1\,b)\; g'(x) =`, term: true, answer: '12e^(3x-6)+2x' },
+            { label: R`A3\; y_T =`, term: true, answer: '-1/e' }
+          ],
           solution: R`
             <p><strong>A1</strong> a) $f'(x)=2e^{-x}+(2x-1)(-e^{-x})=(3-2x)\,e^{-x}$ (2 P.)<br>
             b) $g'(x)=12e^{3x-6}+2x$ (2 P.)</p>
             <p><strong>A2</strong> $h'(x)=-e^{0{,}5x}\lt 0$, also ist $h$ streng monoton fallend (1 P.). Für $x\to-\infty$ gilt $h(x)\to 3>0$ (1 P.), für $x\to+\infty$ gilt $h(x)\to-\infty$ (1 P.). Da $h$ stetig ist und streng fällt, wird der Wert 0 genau einmal angenommen (1 P.).</p>
             <p><strong>A3</strong> $k'(x)=(1+x)\,e^x$, $k''(x)=(2+x)\,e^x$ (2 P.)<br>
-            $k'(-1)=0\cdot e^{-1}=0$ (1 P.); &nbsp; $k''(-1)=1\cdot e^{-1}>0$, also Tiefpunkt (1 P.).</p>
+            $k'(-1)=0\cdot e^{-1}=0$; &nbsp; $k''(-1)=1\cdot e^{-1}>0$, also Tiefpunkt (1 P.). $k(-1)=-e^{-1}=-\frac{1}{e}$, also $T\left(-1/-\frac{1}{e}\right)$ (1 P.).</p>
             <p class="klein">Zähle deine Punkte: 10–12 sehr sicher, 7–9 gut, unter 7 noch einmal die Räume 1, 2 und 5 wiederholen.</p>` },
-        { type: 'task', kind: 'heft', id: 'x6-b', title: '🧮 Teil B – mit GeoGebra (16 Punkte)',
+        { type: 'task', kind: 'heftcheck', id: 'x6-b', title: '🧮 Teil B – mit GeoGebra (16 Punkte)',
           prompt: R`
             <p>Nach einer Störung wird die Temperatur in einem Brutschrank durch $T(t)=37+4t\cdot e^{-0{,}5t}$ beschrieben ($t$ in Stunden nach der Störung, $T$ in °C).</p>
             <p><strong>a)</strong> (2 P.) Gib die Temperatur zum Zeitpunkt der Störung an und berechne die Temperatur 6 Stunden nach der Störung.</p>
-            <p><strong>b)</strong> (5 P.) Bestimme rechnerisch den Zeitpunkt der höchsten Temperatur und die Höchsttemperatur. (Kontrolle: $T'(t)=(4-2t)\,e^{-0{,}5t}$)</p>
+            <p><strong>b)</strong> (5 P.) Bestimme rechnerisch den Zeitpunkt der höchsten Temperatur und die Höchsttemperatur.</p>
             <p><strong>c)</strong> (5 P.) Es gilt $T''(t)=(t-4)\,e^{-0{,}5t}$. Bestimme den Zeitpunkt, zu dem die Temperatur am stärksten sinkt, und gib die Änderungsrate zu diesem Zeitpunkt an.</p>
             <p><strong>d)</strong> (4 P.) Der Brutschrank gilt wieder als stabil, sobald die Temperatur nach dem Maximum unter 37,5 °C sinkt. Bestimme diesen Zeitpunkt mit GeoGebra.</p>`,
+          checks: [
+            { label: R`a)\; T(6) \approx`, answer: 38.1949, tol: 0.006 },
+            { label: R`b)\; t_{max} =`, answer: 2, tol: 0.01 },
+            { label: R`b)\; T_{max} \approx`, answer: 39.943, tol: 0.006 },
+            { label: R`c)\; t_W =`, answer: 4, tol: 0.01 },
+            { label: R`c)\; T'(t_W) \approx`, answer: -0.5413, tol: 0.006 },
+            { label: R`d)\; t \approx`, answer: 8.4201, tol: 0.012 }
+          ],
           solution: R`
             <p><strong>a)</strong> $T(0)=37$: Zum Zeitpunkt der Störung hat der Brutschrank 37 °C (1 P.). $T(6)=37+24e^{-3}\approx 38{,}19$: Nach 6 Stunden sind es etwa 38,2 °C (1 P.).</p>
             <p><strong>b)</strong> $T'(t)=4e^{-0{,}5t}+4t\cdot(-0{,}5)e^{-0{,}5t}=(4-2t)\,e^{-0{,}5t}$ (2 P.)<br>
@@ -344,7 +404,7 @@
             $T(2)=37+8e^{-1}\approx 39{,}94$. Nach 2 Stunden ist die Temperatur mit etwa 39,9 °C am höchsten (1 P.).</p>
             <p><strong>c)</strong> $T''(t)=0 \Leftrightarrow t=4$ (1 P.). Vorzeichenwechsel von $-$ nach $+$, also ist $T'$ dort minimal (1 P.).<br>
             $T'(4)=(4-8)\,e^{-2}=-4e^{-2}\approx-0{,}54$ (2 P.). Nach 4 Stunden sinkt die Temperatur am stärksten, um etwa 0,54 °C pro Stunde (1 P.).</p>
-            <p><strong>d)</strong> Ansatz $T(t)=37{,}5$, also $4t\cdot e^{-0{,}5t}=0{,}5$ (1 P.). GeoGebra liefert $t\approx 0{,}14$ (vor dem Maximum) und $t\approx 8{,}42$ (2 P.).<br>
+            <p><strong>d)</strong> Ansatz $T(t)=37{,}5$, also $4t\cdot e^{-0{,}5t}=0{,}5$ (1 P.). GeoGebra liefert $t\approx 0{,}13$ (vor dem Maximum) und $t\approx 8{,}42$ (2 P.).<br>
             Nach etwa 8,4 Stunden ist der Brutschrank wieder stabil (1 P.).</p>
             <p class="klein">Zähle deine Punkte: 13–16 sehr sicher, 9–12 gut, unter 9 noch einmal die Räume 4 und 5 wiederholen.</p>` },
         { type: 'code' }
