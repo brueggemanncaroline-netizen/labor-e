@@ -149,7 +149,7 @@
         '<div class="room-top"><span class="room-nr">Raum ' + st.nr + '</span><span class="room-icon">' + (open ? st.icon : '🔒') + '</span></div>' +
         '<div class="room-title">' + st.title + '</div>' +
         '<div class="room-topic">' + st.topic + '</div>' +
-        '<div class="room-foot"><span>' + (typeof st.minutes === 'number' ? 'ca. ' + st.minutes + ' min' : st.minutes) + '</span>' +
+        '<div class="room-foot"><span></span>' +
         (done ? '<span class="badge ok">' + (st.letter ? 'Buchstabe ' + st.letter : 'geschafft') + ' ✓</span>' :
           open && n ? '<span class="badge">' + k + '/' + n + '</span>' : '') + '</div>';
       grid.appendChild(el);
@@ -189,7 +189,7 @@
     save();
     var head = h('section', { class: 'st-head' });
     head.innerHTML = '<a href="#karte" class="back">← Lageplan</a>' +
-      '<div class="st-kicker">' + (st.bonus ? 'Bonus' : st.part === 2 ? 'Teil 2 · Raum ' + st.nr : 'Raum ' + st.nr + ' von ' + (U.total || 8)) + (typeof st.minutes === 'number' ? ' · ca. ' + st.minutes + ' min' : '') + '</div>' +
+      '<div class="st-kicker">' + (st.bonus ? 'Bonus' : st.part === 2 ? 'Teil 2 · Raum ' + st.nr : 'Raum ' + st.nr + ' von ' + (U.total || 8)) + '</div>' +
       '<h2>' + st.icon + ' ' + st.title + '</h2><div class="st-topic">' + st.topic + '</div>' +
       '<div class="progress"><div class="bar"></div><span class="ptext"></span></div>';
     main.appendChild(head);

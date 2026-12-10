@@ -364,7 +364,7 @@
       id: 'x6', nr: 6, title: 'Abschlusstraining', icon: '📝', letter: null, minutes: 40, final: true,
       topic: 'Gemischte Übung: Aufgaben ohne Hilfsmittel und mit GeoGebra',
       blocks: [
-        { type: 'story', html: R`Letzte Station: das Abschlusstraining mit gemischten Aufgaben. Teil A löst du ohne Hilfsmittel, Teil B mit GeoGebra. Bearbeite beide Teile <strong>vollständig im Heft</strong>, kontrolliere deine Endergebnisse und bewerte dich danach selbst mit der Musterlösung. Nimm dir etwa 15 Minuten für Teil A und 20 Minuten für Teil B.` },
+        { type: 'story', html: R`Letzte Station: das Abschlusstraining mit gemischten Aufgaben. Teil A löst du ohne Hilfsmittel, Teil B mit GeoGebra. Bearbeite beide Teile <strong>vollständig im Heft</strong>, kontrolliere deine Endergebnisse und bewerte dich danach selbst mit der Musterlösung.` },
         { type: 'task', kind: 'heftcheck', id: 'x6-a', title: '🚫🧮 Teil A – ohne Hilfsmittel (12 Punkte)',
           prompt: R`
             <p><strong>A1</strong> (4 P.) Bestimme die erste Ableitung von &nbsp; a) $f(x)=(2x-1)\,e^{-x}$ &nbsp;&nbsp; b) $g(x)=4e^{3x-6}+x^2$.</p>
