@@ -101,7 +101,7 @@
   function pad(key, opts) {
     opts = opts || {};
     var data = { h: START_H, strokes: [] };
-    var color = '#1b1b1b', eraser = false, finger = false;
+    var color = '#1b1b1b', eraser = false, finger = false, lineMode = false;
 
     var wrap = document.createElement('div');
     wrap.className = 'pad';
@@ -111,6 +111,7 @@
       '<button type="button" data-c="#1b1b1b" class="pc on" title="Schwarz"><i style="background:#1b1b1b"></i></button>' +
       '<button type="button" data-c="#1565c0" class="pc" title="Blau"><i style="background:#1565c0"></i></button>' +
       '<button type="button" data-c="#c62828" class="pc" title="Rot"><i style="background:#c62828"></i></button>' +
+      '<button type="button" class="pl" title="Gerade Linie ziehen">📏 Linie</button>' +
       '<button type="button" class="pe" title="Radierer">Radierer</button>' +
       '<button type="button" class="pu" title="Rückgängig">↶</button>' +
       '<button type="button" class="pp" title="Mehr Platz">+ Platz</button>' +
@@ -118,7 +119,7 @@
       '<button type="button" class="px" title="Alles löschen">Löschen</button>' +
       '</div>' +
       '<div class="pad-area"><canvas></canvas></div>' +
-      '<div class="pad-hint">Mit dem Stift schreiben, mit dem Finger scrollen. Wird automatisch auf diesem Gerät gespeichert.</div>';
+      '<div class="pad-hint">Mit dem Stift schreiben, mit dem Finger scrollen. „📏 Linie“: Stift aufsetzen und ziehen, waagerechte und senkrechte Linien rasten ein. Wird automatisch auf diesem Gerät gespeichert.</div>';
     var canvas = wrap.querySelector('canvas');
     var area = wrap.querySelector('.pad-area');
     var ctx = canvas.getContext('2d');
@@ -155,12 +156,21 @@
       if (e.pointerType === 'touch' && !finger) return;
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* */ }
-      cur = { c: color, w: eraser ? 28 : 3, e: eraser ? 1 : 0, p: [pos(e)] };
+      var p0 = pos(e);
+      cur = lineMode ? { c: color, w: 3, e: 0, p: [p0, p0.slice()], l: 1 } : { c: color, w: eraser ? 28 : 3, e: eraser ? 1 : 0, p: [p0] };
       data.strokes.push(cur); redraw();
     });
     canvas.addEventListener('pointermove', function (e) {
       if (!cur) return;
       e.preventDefault();
+      if (cur.l) {
+        // gerade Linie: Endpunkt folgt dem Stift, rastet waagerecht/senkrecht ein
+        var a = cur.p[0], b = pos(e), dx = b[0] - a[0], dy = b[1] - a[1];
+        var ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+        if (ang < 6 || ang > 174) b[1] = a[1];
+        else if (Math.abs(ang - 90) < 6) b[0] = a[0];
+        cur.p[1] = b; redraw(); return;
+      }
       var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       (evs.length ? evs : [e]).forEach(function (ev) { cur.p.push(pos(ev)); });
       redraw();
@@ -186,8 +196,17 @@
         color = b.getAttribute('data-c'); eraser = false;
         bar.querySelectorAll('.pc, .pe').forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
+      } else if (b.classList.contains('pl')) {
+        lineMode = !lineMode;
+        if (lineMode && eraser) {
+          eraser = false;
+          bar.querySelector('.pe').classList.remove('on');
+          var pcs = bar.querySelectorAll('.pc'); pcs.forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-c') === color); });
+        }
+        b.classList.toggle('on', lineMode);
       } else if (b.classList.contains('pe')) {
-        eraser = true;
+        eraser = true; lineMode = false;
+        bar.querySelector('.pl').classList.remove('on');
         bar.querySelectorAll('.pc, .pe').forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
       } else if (b.classList.contains('pu')) {
