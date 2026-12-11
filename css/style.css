@@ -311,3 +311,5 @@ h3.teil { margin: 26px 0 0; font-size: 1.05rem; text-transform: uppercase; lette
 .kp-hint { width: 100%; font-size: .8rem; color: var(--muted); }
 input.kp-target { border-color: var(--accent); }
 @media (max-width: 600px) { .kp-digits { border-right: none; padding-right: 0; } }
+.pad-bar .pdel { background: #fdecea; border-color: #f0b8b0; }
+.pad-bar button[hidden] { display: none; }

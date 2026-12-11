@@ -101,7 +101,11 @@
   function pad(key, opts) {
     opts = opts || {};
     var data = { h: START_H, strokes: [] };
-    var color = '#1b1b1b', eraser = false, finger = false, lineMode = false;
+    var color = '#1b1b1b', tool = 'pen', finger = false; // tool: pen | line | eraser | lasso
+    var history = [];
+    var sel = null;      // { strokes: [...], box: [x0,y0,x1,y1] }
+    var lasso = null;    // Punkte des Lassos beim Ziehen
+    var moving = null;   // letzter Punkt beim Verschieben
 
     var wrap = document.createElement('div');
     wrap.className = 'pad';
@@ -111,20 +115,28 @@
       '<button type="button" data-c="#1b1b1b" class="pc on" title="Schwarz"><i style="background:#1b1b1b"></i></button>' +
       '<button type="button" data-c="#1565c0" class="pc" title="Blau"><i style="background:#1565c0"></i></button>' +
       '<button type="button" data-c="#c62828" class="pc" title="Rot"><i style="background:#c62828"></i></button>' +
-      '<button type="button" class="pl" title="Gerade Linie ziehen">📏 Linie</button>' +
-      '<button type="button" class="pe" title="Radierer">Radierer</button>' +
+      '<button type="button" class="pt" data-t="line" title="Gerade Linie ziehen">📏 Linie</button>' +
+      '<button type="button" class="pt" data-t="lasso" title="Einkreisen und verschieben">➰ Lasso</button>' +
+      '<button type="button" class="pt" data-t="eraser" title="Radierer">Radierer</button>' +
+      '<button type="button" class="pdel" title="Auswahl löschen" hidden>🗑 Auswahl</button>' +
       '<button type="button" class="pu" title="Rückgängig">↶</button>' +
       '<button type="button" class="pp" title="Mehr Platz">+ Platz</button>' +
       '<button type="button" class="pf" title="Mit dem Finger schreiben">✋ Finger: aus</button>' +
       '<button type="button" class="px" title="Alles löschen">Löschen</button>' +
       '</div>' +
       '<div class="pad-area"><canvas></canvas></div>' +
-      '<div class="pad-hint">Mit dem Stift schreiben, mit dem Finger scrollen. „📏 Linie“: Stift aufsetzen und ziehen, waagerechte und senkrechte Linien rasten ein. Wird automatisch auf diesem Gerät gespeichert.</div>';
+      '<div class="pad-hint">Mit dem Stift schreiben, mit dem Finger scrollen. „📏 Linie“: ziehen, waagerecht und senkrecht rasten ein. „➰ Lasso“: Geschriebenes einkreisen, dann im gestrichelten Rahmen verschieben. Alles wird auf diesem Gerät gespeichert.</div>';
     var canvas = wrap.querySelector('canvas');
     var area = wrap.querySelector('.pad-area');
+    var bar = wrap.querySelector('.pad-bar');
+    var delBtn = bar.querySelector('.pdel');
     var ctx = canvas.getContext('2d');
     var scale = 1, dpr = Math.max(1, Math.min(3, global.devicePixelRatio || 1));
 
+    function snapshot() {
+      history.push(JSON.stringify(data.strokes));
+      if (history.length > 40) history.shift();
+    }
     function layout() {
       var cw = area.clientWidth || 600;
       scale = cw / W;
@@ -139,12 +151,52 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
       drawStrokes(ctx, data.strokes);
+      ctx.save();
+      ctx.setLineDash([8, 6]); ctx.lineWidth = 2;
+      if (lasso && lasso.length > 1) {
+        ctx.strokeStyle = '#0a7c78'; ctx.fillStyle = 'rgba(10,124,120,0.06)';
+        ctx.beginPath(); ctx.moveTo(lasso[0][0], lasso[0][1]);
+        lasso.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      if (sel) {
+        var b = sel.box;
+        ctx.strokeStyle = '#0a7c78'; ctx.fillStyle = 'rgba(10,124,120,0.07)';
+        ctx.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+        ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+        ctx.setLineDash([]); ctx.fillStyle = '#0a7c78';
+        ctx.font = 'bold 22px sans-serif'; ctx.fillText('✥', b[2] - 12, b[1] - 6);
+      }
+      ctx.restore();
     }
     var saveT = null;
     function save() {
       clearTimeout(saveT);
       saveT = setTimeout(function () { data.t = Date.now(); put(key, data); if (opts.onChange) opts.onChange(data); }, 300);
     }
+    function setSel(s) {
+      sel = s; delBtn.hidden = !s; redraw();
+    }
+    function boxOf(strokes) {
+      var b = [Infinity, Infinity, -Infinity, -Infinity];
+      strokes.forEach(function (s) {
+        s.p.forEach(function (p) {
+          b[0] = Math.min(b[0], p[0] - s.w / 2); b[1] = Math.min(b[1], p[1] - s.w / 2);
+          b[2] = Math.max(b[2], p[0] + s.w / 2); b[3] = Math.max(b[3], p[1] + s.w / 2);
+        });
+      });
+      var m = 10;
+      return [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+    }
+    function inside(pt, poly) {
+      var x = pt[0], y = pt[1], c = false;
+      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+      }
+      return c;
+    }
+    function inBox(p, b) { return p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]; }
 
     // Zeichnen mit Pointer Events
     var cur = null;
@@ -157,16 +209,31 @@
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* */ }
       var p0 = pos(e);
-      cur = lineMode ? { c: color, w: 3, e: 0, p: [p0, p0.slice()], l: 1 } : { c: color, w: eraser ? 28 : 3, e: eraser ? 1 : 0, p: [p0] };
+      if (tool === 'lasso') {
+        if (sel && inBox(p0, sel.box)) { snapshot(); moving = p0; return; }
+        setSel(null); lasso = [p0]; return;
+      }
+      if (sel) setSel(null);
+      snapshot();
+      cur = tool === 'line' ? { c: color, w: 3, e: 0, p: [p0, p0.slice()], l: 1 } :
+        { c: color, w: tool === 'eraser' ? 28 : 3, e: tool === 'eraser' ? 1 : 0, p: [p0] };
       data.strokes.push(cur); redraw();
     });
     canvas.addEventListener('pointermove', function (e) {
+      if (moving) {
+        e.preventDefault();
+        var q = pos(e), dx = q[0] - moving[0], dy = q[1] - moving[1];
+        moving = q;
+        sel.strokes.forEach(function (s) { s.p.forEach(function (p) { p[0] += dx; p[1] += dy; }); });
+        sel.box = [sel.box[0] + dx, sel.box[1] + dy, sel.box[2] + dx, sel.box[3] + dy];
+        redraw(); return;
+      }
+      if (lasso) { e.preventDefault(); lasso.push(pos(e)); redraw(); return; }
       if (!cur) return;
       e.preventDefault();
       if (cur.l) {
-        // gerade Linie: Endpunkt folgt dem Stift, rastet waagerecht/senkrecht ein
-        var a = cur.p[0], b = pos(e), dx = b[0] - a[0], dy = b[1] - a[1];
-        var ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+        var a = cur.p[0], b = pos(e), ddx = b[0] - a[0], ddy = b[1] - a[1];
+        var ang = Math.abs(Math.atan2(ddy, ddx) * 180 / Math.PI);
         if (ang < 6 || ang > 174) b[1] = a[1];
         else if (Math.abs(ang - 90) < 6) b[0] = a[0];
         cur.p[1] = b; redraw(); return;
@@ -175,7 +242,25 @@
       (evs.length ? evs : [e]).forEach(function (ev) { cur.p.push(pos(ev)); });
       redraw();
     });
-    function end() { if (cur) { cur = null; save(); } }
+    function end() {
+      if (moving) {
+        moving = null;
+        // Rahmen bleibt im sichtbaren Bereich nach oben/links nicht negativ
+        save(); redraw(); return;
+      }
+      if (lasso) {
+        var poly = lasso; lasso = null;
+        if (poly.length > 2) {
+          var hit = data.strokes.filter(function (s) {
+            var n = s.p.filter(function (p) { return inside(p, poly); }).length;
+            return n > 0 && n >= s.p.length / 2;
+          });
+          setSel(hit.length ? { strokes: hit, box: boxOf(hit) } : null);
+        } else redraw();
+        return;
+      }
+      if (cur) { cur = null; save(); }
+    }
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     // iPad: Stift soll nicht scrollen, Finger schon
@@ -187,30 +272,38 @@
     canvas.addEventListener('touchstart', blockStylus, { passive: false });
     canvas.addEventListener('touchmove', blockStylus, { passive: false });
 
+    function markTools() {
+      bar.querySelectorAll('.pt').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-t') === tool); });
+      bar.querySelectorAll('.pc').forEach(function (x) { x.classList.toggle('on', (tool === 'pen' || tool === 'line') && x.getAttribute('data-c') === color); });
+      canvas.style.cursor = tool === 'lasso' ? 'pointer' : 'crosshair';
+    }
     // Werkzeugleiste
-    var bar = wrap.querySelector('.pad-bar');
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
       if (b.classList.contains('pc')) {
-        color = b.getAttribute('data-c'); eraser = false;
-        bar.querySelectorAll('.pc, .pe').forEach(function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
-      } else if (b.classList.contains('pl')) {
-        lineMode = !lineMode;
-        if (lineMode && eraser) {
-          eraser = false;
-          bar.querySelector('.pe').classList.remove('on');
-          var pcs = bar.querySelectorAll('.pc'); pcs.forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-c') === color); });
+        color = b.getAttribute('data-c');
+        if (tool !== 'line') tool = 'pen';
+        if (sel) {
+          snapshot();
+          sel.strokes.forEach(function (s) { if (!s.e) s.c = color; });
+          save();
         }
-        b.classList.toggle('on', lineMode);
-      } else if (b.classList.contains('pe')) {
-        eraser = true; lineMode = false;
-        bar.querySelector('.pl').classList.remove('on');
-        bar.querySelectorAll('.pc, .pe').forEach(function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
+        setSel(null); markTools();
+      } else if (b.classList.contains('pt')) {
+        var t = b.getAttribute('data-t');
+        tool = tool === t ? 'pen' : t;
+        if (tool !== 'lasso') setSel(null);
+        markTools();
+      } else if (b.classList.contains('pdel')) {
+        if (!sel) return;
+        snapshot();
+        data.strokes = data.strokes.filter(function (s) { return sel.strokes.indexOf(s) < 0; });
+        setSel(null); save();
       } else if (b.classList.contains('pu')) {
-        data.strokes.pop(); redraw(); save();
+        if (!history.length) return;
+        data.strokes = JSON.parse(history.pop());
+        setSel(null); save();
       } else if (b.classList.contains('pp')) {
         data.h = Math.min(MAX_H, data.h + ADD_H); layout(); save();
       } else if (b.classList.contains('pf')) {
@@ -220,7 +313,8 @@
         canvas.style.touchAction = finger ? 'none' : '';
       } else if (b.classList.contains('px')) {
         if (b.getAttribute('data-sure')) {
-          data.strokes = []; data.h = START_H; layout(); save();
+          snapshot();
+          data.strokes = []; data.h = START_H; setSel(null); layout(); save();
           b.removeAttribute('data-sure'); b.textContent = 'Löschen';
         } else {
           b.setAttribute('data-sure', '1'); b.textContent = 'Wirklich löschen?';
