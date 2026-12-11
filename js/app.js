@@ -307,6 +307,7 @@
       var chk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
       row.appendChild(inp); row.appendChild(chk);
       body.appendChild(row);
+      body.appendChild(keypad(function () { return inp; }, 'num'));
       var go = function () {
         var v = parseNum(inp.value);
         if (isNaN(v)) { setWrong('Bitte gib eine Zahl ein, z. B. <code>2,5</code>.'); return; }
@@ -325,19 +326,7 @@
       var tchk = h('button', { class: 'btn check', type: 'button' }, 'Prüfen');
       row2.appendChild(tin); row2.appendChild(tchk);
       body.appendChild(row2);
-      var keys = h('div', { class: 'keypad' });
-      [['e^(', 'eˣ'], ['x', 'x'], ['(', '('], [')', ')'], ['^', '^'], ['·', '·'], ['-', '−'], ['⌫', '⌫']].forEach(function (k) {
-        var kb = h('button', { type: 'button' }, k[1]);
-        kb.addEventListener('click', function () {
-          var p = tin.selectionStart != null ? tin.selectionStart : tin.value.length;
-          if (k[0] === '⌫') { if (p > 0) { tin.value = tin.value.slice(0, p - 1) + tin.value.slice(p); p--; } }
-          else { tin.value = tin.value.slice(0, p) + k[0] + tin.value.slice(p); p += k[0].length; }
-          tin.focus(); try { tin.setSelectionRange(p, p); } catch (e) { /* */ }
-          preview();
-        });
-        keys.appendChild(kb);
-      });
-      body.appendChild(keys);
+      body.appendChild(keypad(function () { return tin; }, 'term', t.label));
       var prev = h('div', { class: 'preview' });
       body.appendChild(prev);
       var preview = function () {
@@ -437,6 +426,11 @@
         return { c: c, inp: inp, mark: mark };
       });
       body.appendChild(grid2);
+      var lastField = fields[0] && fields[0].inp;
+      fields.forEach(function (f) { f.inp.addEventListener('focus', function () { lastField = f.inp; grid2.querySelectorAll('input').forEach(function (x) { x.classList.toggle('kp-target', x === f.inp); }); }); });
+      if (lastField) lastField.classList.add('kp-target');
+      var anyTerm = t.checks.some(function (c) { return c.term; });
+      body.appendChild(keypad(function () { return lastField; }, anyTerm ? 'term' : 'num', t.checks.map(function (c) { return c.label; }).join(' '), true));
       var cbtn = h('button', { class: 'btn check', type: 'button' }, 'Ergebnisse prüfen');
       body.appendChild(cbtn);
       var sol2 = h('div', { class: 'loesung' }, '<div class="loesung-tag">Musterlösung</div>' + t.solution);
@@ -510,6 +504,51 @@
     return box;
   }
 
+  /* ---------- Bildschirmtastatur ---------- */
+  function trackCaret(inp) {
+    if (inp._kp) return;
+    inp._kp = true;
+    var upd = function () { try { inp._caret = inp.selectionStart; } catch (e) { /* */ } };
+    ['input', 'keyup', 'click', 'select', 'focus'].forEach(function (ev) { inp.addEventListener(ev, upd); });
+  }
+  function keypad(getInput, mode, label, hintTarget) {
+    var wrap = h('div', { class: 'keypad' });
+    var digits = [['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9'], ['0'], [',', ',']];
+    var ops = mode === 'num' ? [['-', '−'], ['⌫', '⌫']] :
+      [['+', '+'], ['-', '−'], ['·', '·'], ['/', ':'], ['^', 'xⁿ'], ['e^(', 'eˣ'], ['x', 'x']]
+        .concat(/\(t\)|\bt\b/.test(label || '') ? [['t', 't']] : [])
+        .concat([['(', '('], [')', ')'], ['⌫', '⌫']]);
+    function group(keys, cls) {
+      var g = h('div', { class: 'kp-group ' + cls });
+      keys.forEach(function (k) {
+        var val = k[0], txt = k[1] || k[0];
+        var kb = h('button', { type: 'button', 'aria-label': txt === '⌫' ? 'Löschen' : txt }, txt);
+        if (val === '⌫') kb.classList.add('kp-del');
+        kb.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+        kb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        kb.addEventListener('click', function () {
+          var inp = getInput();
+          if (!inp || inp.disabled) return;
+          trackCaret(inp);
+          var v = inp.value, p = inp._caret != null ? Math.min(inp._caret, v.length) : v.length;
+          if (document.activeElement === inp) { try { p = inp.selectionStart; } catch (e) { /* */ } }
+          if (val === '⌫') { if (p > 0) { inp.value = v.slice(0, p - 1) + v.slice(p); p--; } }
+          else { inp.value = v.slice(0, p) + val + v.slice(p); p += val.length; }
+          if (document.activeElement === inp) { try { inp.setSelectionRange(p, p); } catch (e) { /* */ } }
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp._caret = p;
+        });
+        g.appendChild(kb);
+      });
+      return g;
+    }
+    wrap.appendChild(group(digits, 'kp-digits'));
+    wrap.appendChild(group(ops, 'kp-ops'));
+    if (hintTarget) wrap.appendChild(h('div', { class: 'kp-hint' }, 'Die Tasten schreiben in das zuletzt angetippte Feld.'));
+    setTimeout(function () { var i = getInput(); if (i) trackCaret(i); }, 0);
+    return wrap;
+  }
+
   /* ---------- Trainer mit Zufallsaufgaben ---------- */
   function renderTrainer(b) {
     var box = h('section', { class: 'task trainer' });
@@ -524,19 +563,7 @@
     var nxt = h('button', { class: 'btn', type: 'button' }, 'Neue Aufgabe ↻');
     row.appendChild(lab); row.appendChild(tin); row.appendChild(chk);
     box.appendChild(row);
-    var keys = h('div', { class: 'keypad' });
-    [['e^(', 'eˣ'], ['x', 'x'], ['(', '('], [')', ')'], ['^', '^'], ['·', '·'], ['-', '−'], ['⌫', '⌫']].forEach(function (k) {
-      var kb = h('button', { type: 'button' }, k[1]);
-      kb.addEventListener('click', function () {
-        var p = tin.selectionStart != null ? tin.selectionStart : tin.value.length;
-        if (k[0] === '⌫') { if (p > 0) { tin.value = tin.value.slice(0, p - 1) + tin.value.slice(p); p--; } }
-        else { tin.value = tin.value.slice(0, p) + k[0] + tin.value.slice(p); p += k[0].length; }
-        tin.focus(); try { tin.setSelectionRange(p, p); } catch (e) { /* */ }
-        preview();
-      });
-      keys.appendChild(kb);
-    });
-    box.appendChild(keys);
+    box.appendChild(keypad(function () { return tin; }, 'term', ''));
     var prev = h('div', { class: 'preview' });
     var fb = h('div', { class: 'feedback' });
     var sol = h('div', { class: 'loesung' });

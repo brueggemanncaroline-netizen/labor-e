@@ -302,3 +302,12 @@ h3.teil { margin: 26px 0 0; font-size: 1.05rem; text-transform: uppercase; lette
 .pad-area { background-color: #fff; background-image: linear-gradient(#c9dbe8 1px, transparent 1px), linear-gradient(90deg, #c9dbe8 1px, transparent 1px); background-size: 15px 15px; line-height: 0; }
 .pad-area canvas { display: block; cursor: crosshair; }
 .pad-hint { font-size: .8rem; color: var(--muted); padding: 4px 10px 6px; background: #f6fafc; }
+.keypad { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-top: 8px; }
+.kp-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-digits { padding-right: 10px; border-right: 1px solid var(--line); }
+.keypad button { min-width: 44px; height: 42px; }
+.kp-digits button { background: #fff; }
+.keypad button.kp-del { background: #fdecea; border-color: #f0b8b0; }
+.kp-hint { width: 100%; font-size: .8rem; color: var(--muted); }
+input.kp-target { border-color: var(--accent); }
+@media (max-width: 600px) { .kp-digits { border-right: none; padding-right: 0; } }
