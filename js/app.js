@@ -233,7 +233,6 @@
       end.innerHTML =
         '<div class="eva done-eva"><div class="eva-ava">E.V.A.</div><div class="eva-bubble">' + st.outro + '</div></div>' + reveal +
         (L.CODES[st.id] ? '<div class="recode">📓 Wiedereinstiegscode (ins Heft schreiben): <b>' + L.CODES[st.id] + '</b></div>' : '') +
-        (st.id === 's9' ? '<div class="mb-box"><p>📄 <b>Merkblatt Teil 2 ist freigeschaltet.</b> Fülle die Lücken zur Produktregel aus und hefte es ein.</p><div class="end-btns"><a class="btn primary" href="merkblatt/Merkblatt_Produktregel.pdf" target="_blank" rel="noopener">📄 Merkblatt Teil 2 (PDF) öffnen</a></div></div>' : '') +
         '<div class="end-btns">' + (next ? '<a class="btn primary big" href="#' + next.id + '">Weiter: Raum ' + next.nr + ' – ' + next.title + ' →</a>' : '') +
         '<a class="btn" href="#karte">Zum Lageplan</a></div>';
       math(end);
