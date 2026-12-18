@@ -724,6 +724,7 @@
       showResetIcon: true, enableShiftDragZoom: true, enableRightClick: false,
       showZoomButtons: true, enableLabelDrags: false, useBrowserForJS: false,
       language: 'de', borderColor: '#d0d7de',
+      preventFocus: true, showKeyboardOnFocus: 'false', enableUndoRedo: false,
       appletOnLoad: function (api) {
         try {
           g.commands.forEach(function (c) { api.evalCommand(c); });
