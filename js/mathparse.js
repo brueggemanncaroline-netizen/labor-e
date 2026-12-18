@@ -97,25 +97,27 @@
     var base = this.parsePrimary();
     if (this.peek() && this.peek().t === '^') {
       this.next();
-      return { k: 'pow', a: base, b: this.parseExponent() };
+      return { k: 'pow', a: base, b: this.parseExponent(base.k === 'e') };
     }
     return base;
   };
   // Exponent: (…) oder ein "Monom" wie 2x, -0.5x, x
-  Parser.prototype.parseExponent = function () {
+  // Nur bei e^… gilt die Monom-Regel (e^2x = e^(2x)); bei x^2e^x ist der Exponent nur die 2.
+  Parser.prototype.parseExponent = function (isE) {
     var tok = this.peek();
     if (!tok) throw new Error('Nach „^“ fehlt der Exponent.');
-    if (tok.t === '-') { this.next(); return { k: 'neg', a: this.parseExponent() }; }
-    if (tok.t === '+') { this.next(); return this.parseExponent(); }
+    if (tok.t === '-') { this.next(); return { k: 'neg', a: this.parseExponent(isE) }; }
+    if (tok.t === '+') { this.next(); return this.parseExponent(isE); }
     if (tok.t === '(') return this.parsePrimary();
     var node = this.parsePrimary();
-    // implizite Faktoren (2x, 0.5t) gehören noch zum Exponenten
-    while (this.peek() && (this.peek().t === 'var' || this.peek().t === 'e') && node.k !== 'var') {
+    if (!isE) return node;
+    // implizite Faktoren (2x, 0.5t) gehören noch zum Exponenten, ein weiteres e nicht
+    while (this.peek() && this.peek().t === 'var' && node.k !== 'var') {
       node = { k: 'bin', op: '*', a: node, b: this.parsePrimary(), implicit: true };
     }
     if (this.peek() && this.peek().t === '^') {
       this.next();
-      node = { k: 'pow', a: node, b: this.parseExponent() };
+      node = { k: 'pow', a: node, b: this.parseExponent(node.k === 'e') };
     }
     return node;
   };
