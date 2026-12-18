@@ -260,7 +260,7 @@
   }
 
   /* ---------- Aufgaben ---------- */
-  function renderTask(t, st) {
+  function renderTask(t, st, retry) {
     var box = h('section', { class: 'task', id: 'task-' + t.id });
     var kindLabel = { mc: 'Auswahl', num: 'Zahl eingeben', term: 'Term eingeben', select: 'Lückentext', match: 'Zuordnung', heft: '📓 Heft', heftcheck: '📓 Heft + Ergebniskontrolle' }[t.kind];
     box.innerHTML = '<div class="task-head"><h3>' + (t.title || 'Aufgabe') + '</h3><span class="kind">' + kindLabel + '</span><span class="status"></span></div>' +
@@ -277,6 +277,20 @@
       if (msg) { fb.className = 'feedback ok'; fb.innerHTML = msg; math(fb); }
       box.querySelectorAll('input, select, button.opt, button.check, .keypad button').forEach(function (e) { e.disabled = true; });
       var hb = $('.hints', box); if (hb) hb.style.display = 'none';
+      if (!$('.retry', box)) {
+        var rb = h('div', { class: 'retry' });
+        rb.innerHTML = '<span>Zum Wiederholen kannst du die Aufgabe noch einmal lösen. Dein Fortschritt bleibt gespeichert.</span>';
+        var rbtn = h('button', { class: 'btn retrybtn', type: 'button' }, '↻ Aufgabe nochmal lösen');
+        rbtn.addEventListener('click', function () {
+          var nb = renderTask(t, st, true);
+          box.parentNode.replaceChild(nb, box);
+          math(nb);
+          var first = nb.querySelector('input, select, button.opt');
+          if (first && first.tagName !== 'BUTTON') { try { first.focus({ preventScroll: true }); } catch (e) { /* */ } }
+        });
+        rb.appendChild(rbtn);
+        box.appendChild(rb);
+      }
       if (!silent) refreshStation(st);
     }
     function setWrong(msg) {
@@ -284,7 +298,7 @@
       box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     }
 
-    var already = !!state.solved[t.id];
+    var already = !retry && !!state.solved[t.id];
 
     if (t.kind === 'mc') {
       var list = h('div', { class: 'opts' });
@@ -482,7 +496,7 @@
       ok2.addEventListener('click', function () { setSolved('✓ Gut, dass du deine Fehler verbessert hast. Genau so lernt man!'); });
       step.appendChild(b1);
       body.appendChild(step); body.appendChild(sol); body.appendChild(self);
-      if (already || state.heft[t.id]) { sol.style.display = ''; b1.style.display = 'none'; if (!already) self.style.display = ''; }
+      if (already || (!retry && state.heft[t.id])) { sol.style.display = ''; b1.style.display = 'none'; if (!already) self.style.display = ''; }
     }
 
     // Hilfen
@@ -501,6 +515,7 @@
     }
     box.appendChild(fb);
     if (already) setSolved(null, true);
+    if (retry) $('.status', box).textContent = '↻ Wiederholung';
     return box;
   }
 

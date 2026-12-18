@@ -313,3 +313,7 @@ input.kp-target { border-color: var(--accent); }
 @media (max-width: 600px) { .kp-digits { border-right: none; padding-right: 0; } }
 .pad-bar .pdel { background: #fdecea; border-color: #f0b8b0; }
 .pad-bar button[hidden] { display: none; }
+
+.retry { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #c8e6c9; font-size: .88rem; color: #46606e; }
+.retry .retrybtn { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid #2e7d32; background: #fff; color: #2e7d32; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.retry .retrybtn:hover { background: #e8f5e9; }
