@@ -254,6 +254,7 @@ table.selbst input { width: 22px; height: 22px; }
 .teacher-only { display: none; color: var(--warn); font-weight: 700; }
 body.teacher .teacher-only { display: inline; }
 body:not(.fertig):not(.teacher) .nur-fertig { display: none; }
+body:not(.mb2):not(.teacher) .nur-mb2 { display: none; }
 
 @media (max-width: 600px) {
   body { font-size: 16px; }
@@ -317,3 +318,6 @@ input.kp-target { border-color: var(--accent); }
 .retry { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #c8e6c9; font-size: .88rem; color: #46606e; }
 .retry .retrybtn { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid #2e7d32; background: #fff; color: #2e7d32; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .retry .retrybtn:hover { background: #e8f5e9; }
+
+.mb-box { margin: 16px 0; padding: 12px 16px; border: 1px solid #b3d4e0; border-radius: 12px; background: #f1f8fb; }
+.mb-box p { margin: 0 0 8px; }
