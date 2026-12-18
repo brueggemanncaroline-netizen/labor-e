@@ -524,8 +524,10 @@
         var val = k[0], txt = k[1] || k[0];
         var kb = h('button', { type: 'button', 'aria-label': txt === '⌫' ? 'Löschen' : txt }, txt);
         if (val === '⌫') kb.classList.add('kp-del');
-        kb.addEventListener('pointerdown', function (e) { e.preventDefault(); });
-        kb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        // nur bei Maus den Fokus im Eingabefeld halten; auf dem iPad (Finger/Stift) nichts abfangen,
+        // weil manche iPadOS-Versionen sonst den Klick verschlucken
+        kb.addEventListener('mousedown', function (e) { if (!kb._touched) e.preventDefault(); });
+        kb.addEventListener('touchstart', function () { kb._touched = true; }, { passive: true });
         kb.addEventListener('click', function () {
           var inp = getInput();
           if (!inp || inp.disabled) return;
